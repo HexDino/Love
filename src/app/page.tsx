@@ -10,7 +10,7 @@
 //   4. Studio tao qua 4 buoc (thay cho form don gian cua V1)
 //   5. Bang gia
 //   6. Footer
-//   7. Lop phu xem thu 4 template (demo overlay)
+//   7. Lop phu xem thu toan man hinh (demo overlay, du 9 kieu tu catalog)
 //   8. Modal xem thu toan bo mon qua (co the tu cao the / tu xe tui mu)
 //   9. Modal thanh toan VietQR 39.000d
 //
@@ -83,13 +83,18 @@ import {
   SAMPLE_SCRATCH_MESSAGE,
   SCRATCH_SUGGESTIONS,
   TEMPLATE_BADGES,
+  TEMPLATE_BORDERS,
+  TEMPLATE_GROUPS,
   TEMPLATE_LIST,
   TEMPLATE_META,
+  TEMPLATE_TINTS,
+  getTemplatesByGroup,
   THEME_LIST,
   UNLOCK_BENEFITS,
   WISH_AUDIENCES,
   DEFAULT_TEMPLATE_STYLE,
   type GiftConfig,
+  type TemplateGroup,
   type TemplateStyle,
   type ThemeId,
   type WishAudience
@@ -145,21 +150,6 @@ const STUDIO_STEPS: StudioStep[] = [
   { id: 3, short: 'Tương tác', title: 'Trò chơi & tương tác', icon: Wand2 },
   { id: 4, short: 'Xem thử', title: 'Xem thử & mở khoá', icon: Eye }
 ];
-
-/** Mau nen rieng cho tung the chon kieu trinh dien (giup 4 the khac biet ro) */
-const TEMPLATE_TINTS: Record<TemplateStyle, string> = {
-  'galaxy-3d': 'from-indigo-500/12 via-violet-500/8 to-white',
-  'polaroid-vinyl': 'from-amber-500/14 via-orange-500/8 to-white',
-  'sweet-trap': 'from-rose-500/14 via-pink-500/8 to-white',
-  'blindbox-2010': 'from-emerald-500/14 via-teal-500/8 to-white'
-};
-
-const TEMPLATE_BORDERS: Record<TemplateStyle, string> = {
-  'galaxy-3d': 'border-indigo-200',
-  'polaroid-vinyl': 'border-amber-200',
-  'sweet-trap': 'border-rose-200',
-  'blindbox-2010': 'border-emerald-200'
-};
 
 function makeId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -313,6 +303,8 @@ export default function HomePage() {
   // STATE - BUOC 1 & 3: KIEU TRINH DIEN + TUONG TAC
   // --------------------------------------------------------------------------
   const [templateStyle, setTemplateStyle] = useState<TemplateStyle>(DEFAULT_TEMPLATE_STYLE);
+  /** Nhom dang loc trong bo chon kieu trinh dien. 'all' = hien toan bo. */
+  const [templateGroup, setTemplateGroup] = useState<TemplateGroup | 'all'>('all');
   const [passcodeEnabled, setPasscodeEnabled] = useState(true);
   const [passcode, setPasscode] = useState(SAMPLE_PASSCODE);
   const [passcodeHint, setPasscodeHint] = useState(SAMPLE_PASSCODE_HINT);
@@ -896,6 +888,8 @@ export default function HomePage() {
 
   const currentStepMeta = STUDIO_STEPS.find((item) => item.id === step) ?? STUDIO_STEPS[0];
   const templateMeta = TEMPLATE_META[templateStyle];
+  /** Danh sach kieu trinh dien dang hien theo chip loc o Hero va Studio */
+  const visibleTemplates = getTemplatesByGroup(templateGroup);
 
   // ==========================================================================
   // RENDER
@@ -921,7 +915,7 @@ export default function HomePage() {
               href="#vu-tru"
               className="hidden rounded-full border border-love-200 bg-white px-3.5 py-2 text-[12.5px] font-bold text-love-600 transition active:scale-95 sm:block"
             >
-              4 vũ trụ
+              {TEMPLATE_LIST.length} vũ trụ
             </a>
             <a
               href="#tao-qua"
@@ -975,7 +969,7 @@ export default function HomePage() {
           <div className="mt-8 grid grid-cols-3 gap-3">
             {[
               { icon: Camera, label: '4–8 ảnh kỷ niệm' },
-              { icon: Wand2, label: '4 kiểu tương tác' },
+              { icon: Wand2, label: `${TEMPLATE_LIST.length} kiểu trình diễn` },
               { icon: QrCode, label: 'Thiệp QR để gửi' }
             ].map((item) => (
               <div
@@ -989,7 +983,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* ---------------- 4 NUT BAM XEM THU NGAY 4 VU TRU ---------------- */}
+        {/* ------------- BO CHON XEM THU NGAY (loc theo nhom kieu) ------------- */}
         <div id="vu-tru" className="relative mx-auto mt-11 max-w-3xl scroll-mt-16">
           <div className="text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-love-500/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-love-600">
@@ -997,15 +991,52 @@ export default function HomePage() {
               Bấm là xem được ngay
             </span>
             <h2 className="mt-3 text-[22px] font-extrabold tracking-tight text-love-900 sm:text-[26px]">
-              Trải nghiệm thử 4 vũ trụ quà tặng
+              Trải nghiệm thử {TEMPLATE_LIST.length} vũ trụ quà tặng
             </h2>
             <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-love-900/60">
               Không cần điền form. Bấm một nút để xem đúng những gì người ấy sẽ nhận được.
             </p>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {TEMPLATE_LIST.map((template) => (
+          {/*
+            Chip loc dung flex-wrap chu KHONG dung overflow-x-auto + justify-center:
+            khi noi dung dai hon khung, justify-center lam phan tran bi cat o CA
+            HAI dau va khong the cuon toi dau danh sach (chip "Tat ca" bi mat).
+          */}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setTemplateGroup('all')}
+              aria-pressed={templateGroup === 'all'}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition active:scale-95 ${
+                templateGroup === 'all'
+                  ? 'border-love-500 bg-love-500 text-white'
+                  : 'border-love-200 bg-white text-love-600'
+              }`}
+            >
+              ✨ Tất cả {TEMPLATE_LIST.length}
+            </button>
+            {TEMPLATE_GROUPS.map((group) => {
+              const active = templateGroup === group.id;
+              const count = getTemplatesByGroup(group.id).length;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  onClick={() => setTemplateGroup(group.id)}
+                  aria-pressed={active}
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition active:scale-95 ${
+                    active ? 'border-love-500 bg-love-500 text-white' : 'border-love-200 bg-white text-love-600'
+                  }`}
+                >
+                  {group.emoji} {group.label} {count}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {visibleTemplates.map((template) => (
               <button
                 key={template.id}
                 type="button"
@@ -1017,7 +1048,7 @@ export default function HomePage() {
                   {TEMPLATE_BADGES[template.id]}
                 </span>
                 <span className="text-[12.5px] font-extrabold leading-tight text-love-900">{template.name}</span>
-                <span className="text-[10.5px] leading-tight text-love-900/55">{template.tagline}</span>
+                <span className="line-clamp-2 text-[10.5px] leading-tight text-love-900/55">{template.tagline}</span>
                 <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-love-600">
                   Xem thử
                   <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
@@ -1025,6 +1056,12 @@ export default function HomePage() {
               </button>
             ))}
           </div>
+
+          <p className="mt-3 text-center text-[11px] leading-relaxed text-love-900/45">
+            {templateGroup === 'all'
+              ? 'Mỗi vũ trụ là một cách kể chuyện khác nhau. Chọn theo nhóm ở trên để tìm nhanh hơn.'
+              : (TEMPLATE_GROUPS.find((group) => group.id === templateGroup)?.hint ?? '')}
+          </p>
         </div>
       </section>
 
@@ -1034,7 +1071,7 @@ export default function HomePage() {
       <section className="px-4 pb-10">
         <div className="mx-auto grid max-w-3xl gap-2.5 sm:grid-cols-4">
           {[
-            { step: '1', title: 'Chọn vũ trụ', desc: '4 kiểu trình diễn khác hẳn nhau.' },
+            { step: '1', title: 'Chọn vũ trụ', desc: `${TEMPLATE_LIST.length} kiểu trình diễn khác hẳn nhau.` },
             { step: '2', title: 'Lời chúc & ảnh', desc: 'Thư viện lời chúc 1-click + chú thích từng ảnh.' },
             { step: '3', title: 'Bật tương tác', desc: 'Mật khẩu, thẻ cào bí mật, vé đặc quyền.' },
             { step: '4', title: 'Xem thử & mở khoá', desc: 'Nhận link vĩnh viễn + thiệp QR để gửi.' }
@@ -1152,8 +1189,57 @@ export default function HomePage() {
                   nghiệm trước khi chọn.
                 </p>
 
+                {/* Chip loc theo nhom cho gon khi so kieu tang len.
+                    Dung flex-wrap (khong dung overflow-x-auto + justify-center)
+                    de khong bi cat mat chip dau tien. */}
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setTemplateGroup('all')}
+                    aria-pressed={templateGroup === 'all'}
+                    className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition active:scale-95 ${
+                      templateGroup === 'all'
+                        ? 'border-love-500 bg-love-500 text-white'
+                        : 'border-love-200 bg-white text-love-600'
+                    }`}
+                  >
+                    ✨ Tất cả {TEMPLATE_LIST.length}
+                  </button>
+                  {TEMPLATE_GROUPS.map((group) => {
+                    const active = templateGroup === group.id;
+                    const count = getTemplatesByGroup(group.id).length;
+                    return (
+                      <button
+                        key={group.id}
+                        type="button"
+                        onClick={() => setTemplateGroup(group.id)}
+                        aria-pressed={active}
+                        className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition active:scale-95 ${
+                          active ? 'border-love-500 bg-love-500 text-white' : 'border-love-200 bg-white text-love-600'
+                        }`}
+                      >
+                        {group.emoji} {group.label} {count}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Kieu dang chon co the nam ngoai nhom dang loc -> nhac ro de khong tuong la mat */}
+                {!visibleTemplates.some((template) => template.id === templateStyle) && (
+                  <p className="mt-2 rounded-xl border border-love-100 bg-love-50/70 px-3 py-2 text-[11.5px] leading-relaxed text-love-900/65">
+                    Đang chọn <strong>{templateMeta.name}</strong> (ngoài nhóm đang lọc).
+                    <button
+                      type="button"
+                      onClick={() => setTemplateGroup('all')}
+                      className="ml-1 font-bold text-love-600 underline"
+                    >
+                      Xem tất cả
+                    </button>
+                  </p>
+                )}
+
                 <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                  {TEMPLATE_LIST.map((template) => {
+                  {visibleTemplates.map((template) => {
                     const selected = templateStyle === template.id;
                     return (
                       <div
@@ -1894,7 +1980,7 @@ export default function HomePage() {
                 {[
                   'Link chia sẻ vĩnh viễn /g/[slug] — không bao giờ hết hạn',
                   'Không watermark, mở khoá toàn bộ hiệu ứng 3D',
-                  'Trọn bộ 4 vũ trụ: khoá mật khẩu, thẻ cào, bẫy tình yêu, túi mù',
+                  `Trọn bộ ${TEMPLATE_LIST.length} vũ trụ: âm nhạc, lãng mạn, mini-game & túi mù`,
                   'Thiệp QR kỹ thuật số thiết kế đẹp để gửi qua Zalo/Messenger',
                   'Thanh toán VietQR, hệ thống tự động mở khoá trong vài giây',
                   'Không cần đăng ký tài khoản'
@@ -1993,7 +2079,7 @@ export default function HomePage() {
 
           <div className="shrink-0 border-t border-white/10 bg-[#150f18] px-3 pb-4 pt-3">
             <div className="mx-auto max-w-lg">
-              {/* Chuyen nhanh giua 4 vu tru */}
+              {/* Chuyen nhanh giua cac vu tru (tu dong du 9 kieu tu catalog) */}
               <div className="flex flex-wrap items-center justify-center gap-1.5">
                 {TEMPLATE_LIST.map((template) => {
                   const active = template.id === demoStyle;

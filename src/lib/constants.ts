@@ -185,48 +185,254 @@ export const WISH_SUGGESTIONS: Record<string, string[]> = {
 // Dat o day (module thuan, khong 'use client') de ca Server Component
 // nhu /g/[slug]/page.tsx dung duoc ma khong vuong ranh gioi client.
 // ----------------------------------------------------------------------------
-export type TemplateStyle = 'galaxy-3d' | 'polaroid-vinyl' | 'sweet-trap' | 'blindbox-2010';
+/**
+ * Nhom de loc trong bo chon kieu trinh dien.
+ *
+ *   music   : lay am nhac lam trung tam (bang dia, cassette, san khau, may hat)
+ *   romance : khong gian tho mong, sau lang
+ *   game    : co mini-game / tuong tac vat ly de mo qua
+ */
+export type TemplateGroup = 'music' | 'romance' | 'game';
 
-export interface TemplateMeta {
-  id: TemplateStyle;
+interface TemplateDefinition {
+  id: string;
   name: string;
   emoji: string;
   tagline: string;
+  group: TemplateGroup;
+  /** Nhan marketing ngan hien tren the chon */
+  badge: string;
+  /**
+   * Cau keu goi tren the chia se (Open Graph). Phai khop voi MAN HINH DAU TIEN
+   * ma nguoi nhan nhin thay: kieu nao mo bang phong bi thi "mo phong thu",
+   * kieu nao vao thang noi dung thi phai noi dung viec do.
+   */
+  cta: string;
+  /** Lop gradient Tailwind cho the chon. Phai la chuoi literal de Tailwind quet. */
+  tint: string;
+  /** Lop border Tailwind cho the chon */
+  border: string;
+  /** Ghi de CSS custom properties cua khung qua (mau nen, chu, card...) */
+  vars?: Record<string, string>;
 }
 
-export const TEMPLATE_META: Record<TemplateStyle, TemplateMeta> = {
-  'galaxy-3d': {
+/**
+ * DANH MUC KIEU TRINH DIEN - nguon su that duy nhat.
+ *
+ * Them mot kieu moi chi can HAI viec:
+ *   1. Them mot phan tu vao mang nay.
+ *   2. Viet component hien thi va dang ky vao `TEMPLATE_STAGES` (Gift3DViewer.tsx).
+ *
+ * Khong phai sua bat ky kieu cu nao: moi bang dan xuat ben duoi
+ * (TEMPLATE_META, TEMPLATE_LIST, TEMPLATE_BADGES, TEMPLATE_TINTS,
+ * TEMPLATE_BORDERS, TEMPLATE_CTA, TEMPLATE_VARS) deu duoc sinh tu dong tu day,
+ * va `TemplateStyle` cung duoc suy ra tu day nen TypeScript se bao loi ngay
+ * neu ban quen dang ky component.
+ *
+ * Thu tu trong mang = thu tu hien tren Hero va trong Studio.
+ */
+const TEMPLATE_CATALOG = [
+  {
     id: 'galaxy-3d',
     name: 'Tinh Cầu Kỷ Niệm 3D',
     emoji: '🌌',
-    tagline: 'Vòng xoay ảnh 3D giữa bầu trời sao'
+    tagline: 'Vòng xoay ảnh 3D giữa bầu trời sao',
+    group: 'romance',
+    badge: 'Lãng mạn',
+    cta: 'Chạm để mở phong thư',
+    tint: 'from-indigo-500/12 via-violet-500/8 to-white',
+    border: 'border-indigo-200',
+    vars: {
+      '--lb-bg-1': '#05061a',
+      '--lb-bg-2': '#131a44',
+      '--lb-bg-3': '#2a1a5e',
+      '--lb-text': '#eef3ff',
+      '--lb-text-soft': 'rgba(238, 243, 255, 0.72)',
+      '--lb-card': 'rgba(16, 22, 54, 0.55)',
+      '--lb-card-border': 'rgba(160, 190, 255, 0.3)'
+    }
   },
-  'polaroid-vinyl': {
+  {
     id: 'polaroid-vinyl',
     name: 'Đĩa Than & Polaroid',
     emoji: '🎞️',
-    tagline: 'Nhạc xoay, ảnh phim hoài cổ'
+    tagline: 'Nhạc xoay, ảnh phim hoài cổ',
+    group: 'music',
+    badge: 'Hoài cổ',
+    cta: 'Chạm để mở phong thư',
+    tint: 'from-amber-500/14 via-orange-500/8 to-white',
+    border: 'border-amber-200',
+    vars: {
+      '--lb-bg-1': '#fbf3e4',
+      '--lb-bg-2': '#f0dfc4',
+      '--lb-bg-3': '#e4caa6',
+      '--lb-text': '#4a3524',
+      '--lb-text-soft': 'rgba(74, 53, 36, 0.68)',
+      '--lb-card': 'rgba(255, 252, 245, 0.88)',
+      '--lb-card-border': 'rgba(74, 53, 36, 0.16)'
+    }
   },
-  'sweet-trap': {
+  {
+    id: 'neon-equalizer',
+    name: 'Sân Khấu Neon',
+    emoji: '🎤',
+    tagline: 'Cột nhạc nhảy theo nhịp, ảnh như poster concert',
+    group: 'music',
+    badge: 'Sân khấu',
+    cta: 'Chạm để bật sân khấu',
+    tint: 'from-fuchsia-500/14 via-cyan-400/10 to-white',
+    border: 'border-fuchsia-200',
+    vars: {
+      '--lb-bg-1': '#0b0418',
+      '--lb-bg-2': '#1b0736',
+      '--lb-bg-3': '#2b0a4a',
+      '--lb-text': '#f5f0ff',
+      '--lb-text-soft': 'rgba(245, 240, 255, 0.72)',
+      '--lb-card': 'rgba(30, 12, 56, 0.6)',
+      '--lb-card-border': 'rgba(34, 211, 238, 0.3)'
+    }
+  },
+  {
+    id: 'cassette-tape',
+    name: 'Băng Cassette 90s',
+    emoji: '📼',
+    tagline: 'Cuộn băng quay, ảnh in trên dải băng',
+    group: 'music',
+    badge: 'Retro 90s',
+    cta: 'Chạm để bấm nút Play',
+    tint: 'from-amber-400/16 via-lime-300/10 to-white',
+    border: 'border-amber-200',
+    vars: {
+      '--lb-bg-1': '#fdf6e3',
+      '--lb-bg-2': '#f2e3c2',
+      '--lb-bg-3': '#e2cfa4',
+      '--lb-text': '#3f2d16',
+      '--lb-text-soft': 'rgba(63, 45, 22, 0.66)',
+      '--lb-card': 'rgba(255, 250, 238, 0.9)',
+      '--lb-card-border': 'rgba(63, 45, 22, 0.16)'
+    }
+  },
+  {
+    id: 'music-box',
+    name: 'Hộp Nhạc Xoay',
+    emoji: '🎠',
+    tagline: 'Vòng xoay hộp nhạc, ảnh quay đều như búp bê',
+    group: 'romance',
+    badge: 'Cổ tích',
+    cta: 'Chạm để lên dây hộp nhạc',
+    tint: 'from-sky-400/14 via-rose-300/12 to-white',
+    border: 'border-sky-200',
+    vars: {
+      '--lb-bg-1': '#f4fbff',
+      '--lb-bg-2': '#dceeff',
+      '--lb-bg-3': '#ffe8f2',
+      '--lb-text': '#173a5e',
+      '--lb-text-soft': 'rgba(23, 58, 94, 0.66)',
+      '--lb-card': 'rgba(255, 255, 255, 0.86)',
+      '--lb-card-border': 'rgba(47, 127, 209, 0.22)'
+    }
+  },
+  {
+    id: 'gramophone',
+    name: 'Máy Hát Cổ Điển',
+    emoji: '🎺',
+    tagline: 'Kèn loa toả sóng nhạc, ảnh như bìa đĩa xưa',
+    group: 'music',
+    badge: 'Hoài niệm',
+    cta: 'Chạm để đặt kim hát',
+    tint: 'from-stone-400/16 via-amber-300/12 to-white',
+    border: 'border-stone-200',
+    vars: {
+      '--lb-bg-1': '#faf3e7',
+      '--lb-bg-2': '#eddfc8',
+      '--lb-bg-3': '#d9c3a1',
+      '--lb-text': '#3a2a18',
+      '--lb-text-soft': 'rgba(58, 42, 24, 0.66)',
+      '--lb-card': 'rgba(255, 251, 243, 0.9)',
+      '--lb-card-border': 'rgba(58, 42, 24, 0.16)'
+    }
+  },
+  {
+    id: 'disco-ball',
+    name: 'Quả Cầu Disco',
+    emoji: '💃',
+    tagline: 'Cầu gương xoay, ánh sáng nhảy khắp sàn',
+    group: 'music',
+    badge: 'Sàn nhảy',
+    cta: 'Chạm để bật sàn nhảy',
+    tint: 'from-violet-500/14 via-pink-400/12 to-white',
+    border: 'border-violet-200',
+    vars: {
+      '--lb-bg-1': '#0d0618',
+      '--lb-bg-2': '#22103f',
+      '--lb-bg-3': '#3a1150',
+      '--lb-text': '#fdf4ff',
+      '--lb-text-soft': 'rgba(253, 244, 255, 0.72)',
+      '--lb-card': 'rgba(38, 16, 60, 0.62)',
+      '--lb-card-border': 'rgba(244, 114, 182, 0.3)'
+    }
+  },
+  {
     id: 'sweet-trap',
     name: 'Bẫy Tình Yêu',
     emoji: '💘',
-    tagline: 'Mini-game nút từ chối chạy trốn'
+    tagline: 'Mini-game nút từ chối chạy trốn',
+    group: 'game',
+    badge: 'Cưa Crush',
+    cta: 'Chạm để trả lời nhé',
+    tint: 'from-rose-500/14 via-pink-500/8 to-white',
+    border: 'border-rose-200',
+    vars: {
+      '--lb-bg-1': '#fff0f6',
+      '--lb-bg-2': '#ffd6e6',
+      '--lb-bg-3': '#ffe9f2',
+      '--lb-text': '#5c1733',
+      '--lb-text-soft': 'rgba(92, 23, 51, 0.68)',
+      '--lb-card': 'rgba(255, 255, 255, 0.8)',
+      '--lb-card-border': 'rgba(255, 61, 127, 0.24)'
+    }
   },
-  'blindbox-2010': {
+  {
     id: 'blindbox-2010',
     name: 'Túi Mù Bí Ẩn',
     emoji: '🎁',
-    tagline: 'Tự tay xé túi mù để mở ảnh'
+    tagline: 'Tự tay xé túi mù để mở ảnh',
+    group: 'game',
+    badge: 'HOT 20/10',
+    cta: 'Chạm để xé túi mù',
+    tint: 'from-emerald-500/14 via-teal-500/8 to-white',
+    border: 'border-emerald-200',
+    vars: {
+      '--lb-bg-1': '#eefcff',
+      '--lb-bg-2': '#d3f0ff',
+      '--lb-bg-3': '#e7e0ff',
+      '--lb-text': '#1f2a44',
+      '--lb-text-soft': 'rgba(31, 42, 68, 0.68)',
+      '--lb-card': 'rgba(255, 255, 255, 0.84)',
+      '--lb-card-border': 'rgba(31, 42, 68, 0.14)'
+    }
   }
-};
+] as const satisfies readonly TemplateDefinition[];
 
-export const TEMPLATE_LIST: TemplateMeta[] = [
-  TEMPLATE_META['galaxy-3d'],
-  TEMPLATE_META['polaroid-vinyl'],
-  TEMPLATE_META['sweet-trap'],
-  TEMPLATE_META['blindbox-2010']
-];
+/**
+ * Kieu trinh dien duoc SUY RA tu catalog, khong con khai bao tay.
+ * Nho vay khong the co chuyen "them kieu moi nhung quen cap nhat union".
+ */
+export type TemplateStyle = (typeof TEMPLATE_CATALOG)[number]['id'];
+
+export interface TemplateMeta extends Omit<TemplateDefinition, 'id'> {
+  id: TemplateStyle;
+}
+
+export const TEMPLATE_LIST: TemplateMeta[] = TEMPLATE_CATALOG.map((item) => ({ ...item })) as TemplateMeta[];
+
+export const TEMPLATE_META: Record<TemplateStyle, TemplateMeta> = TEMPLATE_LIST.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<TemplateStyle, TemplateMeta>
+);
 
 export const DEFAULT_TEMPLATE_STYLE: TemplateStyle = 'galaxy-3d';
 
@@ -238,13 +444,45 @@ export function getTemplateMeta(value: string | undefined | null): TemplateMeta 
   return isTemplateStyle(value) ? TEMPLATE_META[value] : TEMPLATE_META[DEFAULT_TEMPLATE_STYLE];
 }
 
+/** Sinh bang tra cuu theo mot truong cua catalog -> khong phai sua tay khi them kieu */
+function mapByStyle<K extends keyof Omit<TemplateMeta, 'id'>>(
+  key: K
+): Record<TemplateStyle, TemplateMeta[K]> {
+  const out = {} as Record<TemplateStyle, TemplateMeta[K]>;
+  for (const meta of TEMPLATE_LIST) out[meta.id] = meta[key];
+  return out;
+}
+
 /** Nhan marketing ngan hien tren nut xem thu o Hero */
-export const TEMPLATE_BADGES: Record<TemplateStyle, string> = {
-  'galaxy-3d': 'Lãng mạn',
-  'polaroid-vinyl': 'Hoài cổ',
-  'sweet-trap': 'Cưa Crush',
-  'blindbox-2010': 'HOT 20/10'
-};
+export const TEMPLATE_BADGES = mapByStyle('badge');
+/** Mau nen gradient cua the chon kieu */
+export const TEMPLATE_TINTS = mapByStyle('tint');
+/** Mau vien cua the chon kieu */
+export const TEMPLATE_BORDERS = mapByStyle('border');
+/** Cau keu goi tren the chia se (Open Graph) */
+export const TEMPLATE_CTA = mapByStyle('cta');
+/** Ghi de CSS custom properties theo tung kieu */
+export const TEMPLATE_VARS = mapByStyle('vars');
+
+/** Nhom kieu trinh dien, dung cho chip loc trong bo chon */
+export interface TemplateGroupMeta {
+  id: TemplateGroup;
+  label: string;
+  emoji: string;
+  hint: string;
+}
+
+export const TEMPLATE_GROUPS: TemplateGroupMeta[] = [
+  { id: 'music', label: 'Âm nhạc', emoji: '🎧', hint: 'Sân khấu, băng đĩa, hộp nhạc' },
+  { id: 'romance', label: 'Lãng mạn', emoji: '💗', hint: 'Thơ mộng, sâu lắng' },
+  { id: 'game', label: 'Tương tác', emoji: '🎮', hint: 'Có mini-game để mở quà' }
+];
+
+/** Loc danh sach kieu trinh dien theo nhom. `all` = toan bo. */
+export function getTemplatesByGroup(group: TemplateGroup | 'all'): TemplateMeta[] {
+  if (group === 'all') return TEMPLATE_LIST;
+  return TEMPLATE_LIST.filter((template) => template.group === group);
+}
 
 // ----------------------------------------------------------------------------
 // DU LIEU MAU CHO CAC MODULE V2 (dien san vao form de xem thu ngay)

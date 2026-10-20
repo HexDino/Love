@@ -3,14 +3,28 @@
 // ============================================================================
 // LoveBox 3D - Gift3DViewer (V2 - Interactive Gift Engine)
 // ----------------------------------------------------------------------------
-// Mot component duy nhat, 4 kieu trinh dien khac biet hoan toan:
+// Mot component duy nhat, 9 kieu trinh dien khac biet hoan toan:
+//
+//   Nhom lang man
 //   - galaxy-3d      : Tinh cau ky niem 3D (vong xoay preserve-3d + hat sang
 //                      di theo ngon tay + lightbox chu thich)
+//   - music-box      : Vong xoay hop nhac, anh quay deu quanh truc
+//
+//   Nhom am nhac
 //   - polaroid-vinyl : Dia than xoay + can gat may hat + so anh Polaroid
+//   - neon-equalizer : San khau neon, cot nhac nhay theo nhip, anh poster
+//   - cassette-tape  : Bang cassette 90s, cuon bang quay, dai anh in tren bang
+//   - gramophone     : May hat co dien, ken loa toa song nhac, bia dia xua
+//   - disco-ball     : Cau guong xoay, anh sang quet khap san nhay
+//
+//   Nhom tuong tac
 //   - sweet-trap     : Mini-game "nut tu choi chay tron"
 //   - blindbox-2010  : Luoi tui mu, tu tay xe tung tui de mo anh
 //
-// Kem 3 module gamification dung chung cho ca 4 kieu:
+// Moi kieu duoc dang ky trong `TEMPLATE_STAGES` ben duoi. Them kieu moi chi
+// can viet component roi them MOT dong vao bang do - khong dong den kieu cu.
+//
+// Kem 3 module gamification dung chung cho ca 9 kieu:
 //   - Man hinh khoa mat ma 4 so (ban phim kieu iOS, 4 cham trai tim)
 //   - The cao bi mat (HTML5 Canvas, globalCompositeOperation = destination-out)
 //   - Kho ve dac quyen (ticket UI, bam nhan ve + tim bay)
@@ -52,6 +66,7 @@ import {
   getTheme,
   isTemplateStyle,
   TEMPLATE_META,
+  TEMPLATE_VARS,
   type TemplateStyle,
   type ThemeId
 } from '@/lib/constants';
@@ -154,47 +169,23 @@ function pickDodgeSpot(previous: { left: number; top: number }): { left: number;
 }
 
 /**
- * Moi kieu trinh dien co "chat" mau rieng, de 4 che do nhin khac han nhau
- * du nguoi dung chon cung mot chu de mau. Accent van lay tu chu de mau.
+ * Nhip gia lap cho cac kieu am nhac.
+ *
+ * KHONG dung Web Audio API de phan tich nhip that. File nhac du phong nam o
+ * CDN khac origin, nen `createMediaElementSource` se khien trinh duyet coi
+ * audio la cross-origin va MUTE hoan toan tieng. Thay vao do, cac animation
+ * doc bien `--lb-beat`: nhac dang phat thi nhip nhanh (0.62s), tam dung thi
+ * cham lai (1.15s). Van thay hieu ung "song theo nhac" ma khong mat tieng.
  */
-const TEMPLATE_VAR_OVERRIDES: Record<TemplateStyle, Record<string, string>> = {
-  'galaxy-3d': {
-    '--lb-bg-1': '#05061a',
-    '--lb-bg-2': '#131a44',
-    '--lb-bg-3': '#2a1a5e',
-    '--lb-text': '#eef3ff',
-    '--lb-text-soft': 'rgba(238, 243, 255, 0.72)',
-    '--lb-card': 'rgba(16, 22, 54, 0.55)',
-    '--lb-card-border': 'rgba(160, 190, 255, 0.3)'
-  },
-  'polaroid-vinyl': {
-    '--lb-bg-1': '#fbf3e4',
-    '--lb-bg-2': '#f0dfc4',
-    '--lb-bg-3': '#e4caa6',
-    '--lb-text': '#4a3524',
-    '--lb-text-soft': 'rgba(74, 53, 36, 0.68)',
-    '--lb-card': 'rgba(255, 252, 245, 0.88)',
-    '--lb-card-border': 'rgba(74, 53, 36, 0.16)'
-  },
-  'sweet-trap': {
-    '--lb-bg-1': '#fff0f6',
-    '--lb-bg-2': '#ffd6e6',
-    '--lb-bg-3': '#ffe9f2',
-    '--lb-text': '#5c1733',
-    '--lb-text-soft': 'rgba(92, 23, 51, 0.68)',
-    '--lb-card': 'rgba(255, 255, 255, 0.8)',
-    '--lb-card-border': 'rgba(255, 61, 127, 0.24)'
-  },
-  'blindbox-2010': {
-    '--lb-bg-1': '#eefcff',
-    '--lb-bg-2': '#d3f0ff',
-    '--lb-bg-3': '#e7e0ff',
-    '--lb-text': '#1f2a44',
-    '--lb-text-soft': 'rgba(31, 42, 68, 0.68)',
-    '--lb-card': 'rgba(255, 255, 255, 0.84)',
-    '--lb-card-border': 'rgba(31, 42, 68, 0.14)'
-  }
-};
+function beatStyle(playing: boolean): React.CSSProperties {
+  return { '--lb-beat': playing ? '0.62s' : '1.15s' } as React.CSSProperties;
+}
+
+/**
+ * Chat mau rieng cho tung kieu trinh dien nam trong `TEMPLATE_VARS` cua
+ * constants.ts. No cung nam trong danh muc kieu trinh dien, nen them kieu moi
+ * khong phai sua file nay.
+ */
 
 // ============================================================================
 // 3. TIEN ICH DUNG CHUNG
@@ -2314,7 +2305,594 @@ function PhotoGridAlbum({ photos, captions, accent, onOpen, note }: PhotoGridAlb
 }
 
 // ============================================================================
-// 18. COMPONENT CHINH
+// 18. CAC KIEU AM NHAC MOI (V2.1)
+// ----------------------------------------------------------------------------
+// Bon kieu duoi day deu nhan cung mot bo props `TemplateStageProps`, nen viec
+// dang ky chung vao `TEMPLATE_STAGES` chi la mot dong.
+// ============================================================================
+
+interface TemplateStageProps {
+  photos: string[];
+  captions: string[];
+  accent: string;
+  playing: boolean;
+  receiverName: string;
+  senderName: string;
+  onOpen: (index: number) => void;
+  note: string;
+}
+
+/** San khau neon: cot nhac nhay theo nhip, anh nhu poster concert */
+function NeonEqualizer({ photos, captions, accent, playing, onOpen }: TemplateStageProps) {
+  const barCount = 26;
+
+  return (
+    <div
+      className="relative shrink-0 overflow-hidden rounded-3xl px-3 pb-3.5 pt-3"
+      style={{
+        ...beatStyle(playing),
+        background: 'linear-gradient(180deg, rgba(10,3,24,.92) 0%, rgba(34,10,62,.62) 100%)',
+        border: '1px solid var(--lb-card-border)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,.06)'
+      }}
+    >
+      {/* Den san khau quet qua lai */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span
+          className="lb-stage-beam absolute -top-14 left-[16%] h-52 w-20 origin-top"
+          style={{
+            background: 'linear-gradient(180deg, rgba(34,211,238,.55) 0%, rgba(34,211,238,0) 76%)',
+            filter: 'blur(7px)',
+            clipPath: 'polygon(44% 0, 56% 0, 100% 100%, 0 100%)'
+          }}
+        />
+        <span
+          className="lb-stage-beam absolute -top-14 right-[18%] h-48 w-16 origin-top"
+          style={{
+            background: 'linear-gradient(180deg, rgba(244,114,182,.5) 0%, rgba(244,114,182,0) 76%)',
+            filter: 'blur(7px)',
+            clipPath: 'polygon(44% 0, 56% 0, 100% 100%, 0 100%)',
+            animationDelay: '1.4s'
+          }}
+        />
+      </div>
+
+      <div className="relative mb-2 flex items-center justify-center">
+        <span
+          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.22em]"
+          style={{ background: 'rgba(244,63,94,.16)', border: '1px solid rgba(244,63,94,.38)', color: '#fda4af' }}
+        >
+          <span className="lb-live-dot h-1.5 w-1.5 rounded-full" style={{ background: '#f43f5e' }} />
+          Live stage
+        </span>
+      </div>
+
+      {/*
+        Cot nhac dat NGAY DUOI nhan LIVE, khong phai duoi luoi anh.
+        Day la dau hieu nhan dien cua kieu nay: de xuong duoi thi tren man 390x844
+        nguoi dung chi thay luoi anh va mat han "chat san khau".
+        Chay theo bien --lb-beat nen nhanh/cham theo trang thai nhac.
+      */}
+      <div className="relative mb-3 flex h-11 items-end justify-center gap-[3px]">
+        {Array.from({ length: barCount }).map((_, index) => (
+          <span
+            key={`neon-bar-${index}`}
+            className="lb-eq-var w-[5px] rounded-t-full"
+            style={{
+              height: `${16 + ((index * 37) % 26)}px`,
+              background: `linear-gradient(180deg, ${index % 3 === 0 ? '#f472b6' : '#22d3ee'} 0%, rgba(34,211,238,.18) 100%)`,
+              animationDelay: `${(index % 9) * 85}ms`
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="relative grid grid-cols-2 gap-2.5">
+        {photos.map((src, index) => (
+          <span
+            key={`neon-${src}-${index}`}
+            className="block"
+            style={{ transform: `rotate(${index % 2 === 0 ? -1.6 : 1.6}deg)` }}
+          >
+            <button
+              type="button"
+              onClick={() => onOpen(index)}
+              className="relative block aspect-[4/5] w-full overflow-hidden rounded-xl transition active:scale-[.97]"
+              style={{
+                border: '1px solid rgba(34,211,238,.38)',
+                boxShadow: '0 0 18px -6px rgba(34,211,238,.55), 0 14px 26px -18px rgba(0,0,0,.9)'
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={src}
+                alt={`Ảnh kỷ niệm ${index + 1}`}
+                draggable={false}
+                className="h-full w-full object-cover"
+              />
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/88 via-black/40 to-transparent px-2 pb-1.5 pt-8 text-left text-[10px] font-semibold leading-tight text-white">
+                {captions[index] || `Khoảnh khắc ${index + 1}`}
+              </span>
+            </button>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Bang cassette 90s: cuon bang quay, anh in tren dai bang */
+function CassetteTape({ photos, captions, playing, receiverName, senderName, onOpen }: TemplateStageProps) {
+  const reelDuration = playing ? '3.1s' : '9s';
+
+  return (
+    <div className="shrink-0" style={beatStyle(playing)}>
+      <div
+        className="relative mx-auto w-full max-w-[340px] rounded-[20px] p-3"
+        style={{
+          background: 'linear-gradient(160deg, #f8ecd2 0%, #e2cba4 55%, #c9ab7d 100%)',
+          boxShadow: '0 20px 36px -20px rgba(58,42,24,.65), inset 0 0 0 1px rgba(255,255,255,.55)'
+        }}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-[9px] font-extrabold uppercase tracking-[0.2em]" style={{ color: 'rgba(63,45,22,.55)' }}>
+            Side A
+          </span>
+          <span className="text-[9px] font-extrabold uppercase tracking-[0.2em]" style={{ color: 'rgba(63,45,22,.55)' }}>
+            60 min
+          </span>
+        </div>
+
+        <div
+          className="mt-1.5 rounded-lg px-2.5 py-2"
+          style={{
+            background: '#fffdf6',
+            border: '1px solid rgba(58,42,24,.18)',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,.9)'
+          }}
+        >
+          <p className="text-[8.5px] font-bold uppercase tracking-[0.24em]" style={{ color: '#a16207' }}>
+            LoveBox Mix Tape
+          </p>
+          <p className="font-script mt-0.5 truncate text-[20px] leading-tight" style={{ color: '#3f2d16' }}>
+            {receiverName || 'Người thương'}
+          </p>
+          <p className="truncate text-[10px]" style={{ color: 'rgba(63,45,22,.6)' }}>
+            From {senderName || 'người thương'}
+          </p>
+        </div>
+
+        <div
+          className="mt-2 flex items-center justify-between gap-2 rounded-lg px-3 py-2"
+          style={{ background: 'rgba(46,34,20,.86)' }}
+        >
+          {[0, 1].map((reel) => (
+            <span
+              key={`reel-${reel}`}
+              className="relative flex h-12 w-12 items-center justify-center rounded-full"
+              style={{
+                background: 'radial-gradient(circle, #f8f5ee 0 24%, #2a2118 25% 33%, #efe9dc 34% 100%)',
+                animation: `lb-spin ${reelDuration} linear infinite`,
+                animationDirection: reel === 0 ? 'normal' : 'reverse'
+              }}
+            >
+              <span className="h-3 w-3 rounded-full" style={{ background: '#2a2118' }} />
+              {[0, 60, 120, 180, 240, 300].map((angle) => (
+                <span
+                  key={`tooth-${reel}-${angle}`}
+                  className="absolute left-1/2 top-1/2 h-2.5 w-[3px] rounded-full"
+                  style={{ background: 'rgba(42,33,24,.75)', transform: `rotate(${angle}deg) translateY(-8px)` }}
+                />
+              ))}
+            </span>
+          ))}
+          <span
+            className="flex-1 text-center text-[9px] font-bold uppercase tracking-[0.18em]"
+            style={{ color: 'rgba(255,253,246,.5)' }}
+          >
+            {playing ? 'Playing' : 'Paused'}
+          </span>
+        </div>
+
+        {/* Oc vit 4 goc cho giong bang that */}
+        {[
+          { top: 7, left: 7 },
+          { top: 7, right: 7 },
+          { bottom: 7, left: 7 },
+          { bottom: 7, right: 7 }
+        ].map((position, index) => (
+          <span
+            key={`screw-${index}`}
+            className="absolute h-2 w-2 rounded-full"
+            style={{ ...position, background: 'radial-gradient(circle at 35% 30%, #fffdf6, #a98a5e)' }}
+          />
+        ))}
+      </div>
+
+      {/* Dai bang: cuon ngang bang tay */}
+      <div className="lb-no-scrollbar mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1">
+        {photos.map((src, index) => (
+          <button
+            key={`tape-${src}-${index}`}
+            type="button"
+            onClick={() => onOpen(index)}
+            className="w-[136px] shrink-0 snap-start rounded-md p-[5px] text-left transition active:scale-[.97]"
+            style={{ background: '#fffdf6', border: '1px solid rgba(58,42,24,.2)' }}
+          >
+            <span className="relative block overflow-hidden rounded-[3px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={src}
+                alt={`Ảnh kỷ niệm ${index + 1}`}
+                draggable={false}
+                className="aspect-[4/3] w-full object-cover"
+              />
+              <span className="absolute right-1 top-1 rounded bg-black/55 px-1 py-[1px] text-[8px] font-bold text-white">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+            </span>
+            <span className="mt-1 block truncate text-[9.5px] font-semibold" style={{ color: 'rgba(63,45,22,.75)' }}>
+              {captions[index] || `Kỷ niệm ${index + 1}`}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Hop nhac xoay: anh quay quanh truc nhu bup be trong hop nhac.
+ *
+ * Ky thuat: `.lb-orbit` xoay ca vong, tung anh nam trong mot span co transform
+ * tinh (rotate -> translateY -> rotate nguoc) de huong ra ngoai, ben trong la
+ * mot nut chay `.lb-orbit-rev` CUNG thoi luong nhung nguoc chieu. Hai animation
+ * triet tieu nhau nen anh luon thang dung du vong dang xoay.
+ */
+function MusicBoxCarousel({ photos, captions, accent, playing, onOpen }: TemplateStageProps) {
+  const count = Math.max(photos.length, 1);
+  const step = 360 / count;
+  const radius = count <= 4 ? 92 : count <= 6 ? 100 : 106;
+  const cardWidth = count <= 4 ? 78 : count <= 6 ? 70 : 64;
+  const cardHeight = Math.round(cardWidth * 1.16);
+  const orbitDuration = playing ? '18s' : '46s';
+  const ringSize = Math.round(radius * 2 + cardWidth * 0.7);
+
+  return (
+    <div className="shrink-0" style={beatStyle(playing)}>
+      {/*
+        Chieu cao phai du 2*radius + cardHeight: tam vong cach mep tren dung
+        (radius + cardHeight/2) nen tong chieu cao can thiet la 2*radius +
+        cardHeight. Thieu phan nay thi tam anh tren cung bi cat mat.
+      */}
+      <div className="relative mx-auto w-full" style={{ height: Math.round(radius * 2 + cardHeight) }}>
+        {/* Mat ban xoay */}
+        <div
+          className="absolute left-1/2 top-1/2 rounded-full"
+          style={{
+            width: ringSize,
+            height: ringSize,
+            transform: 'translate(-50%, -50%)',
+            background:
+              'radial-gradient(circle, rgba(255,255,255,.85) 0 38%, rgba(158,205,245,.32) 62%, rgba(158,205,245,0) 76%)',
+            border: '1px dashed rgba(47,127,209,.28)'
+          }}
+        />
+
+        <div className="lb-orbit absolute left-1/2 top-1/2" style={{ width: 0, height: 0, animationDuration: orbitDuration }}>
+          {photos.map((src, index) => {
+            const angle = index * step;
+            return (
+              <span
+                key={`orbit-${src}-${index}`}
+                className="absolute block"
+                style={{
+                  transform: `rotate(${angle}deg) translateY(-${radius}px) rotate(${-angle}deg)`,
+                  marginLeft: -cardWidth / 2,
+                  marginTop: -cardHeight / 2
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => onOpen(index)}
+                  className="lb-orbit-rev relative block overflow-hidden rounded-xl transition active:scale-95"
+                  style={{
+                    width: cardWidth,
+                    height: cardHeight,
+                    animationDuration: orbitDuration,
+                    border: '2px solid rgba(255,255,255,.92)',
+                    boxShadow: '0 12px 24px -14px rgba(23,58,94,.65)'
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={src}
+                    alt={`Ảnh kỷ niệm ${index + 1}`}
+                    draggable={false}
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1 pb-1 pt-5 text-[8.5px] font-semibold leading-tight text-white">
+                    {captions[index] || `Kỷ niệm ${index + 1}`}
+                  </span>
+                </button>
+              </span>
+            );
+          })}
+        </div>
+
+        {/* Truc giua */}
+        <div
+          className="absolute left-1/2 top-1/2 flex h-14 w-14 items-center justify-center rounded-full"
+          style={{
+            transform: 'translate(-50%, -50%)',
+            background: 'linear-gradient(160deg, #ffffff, #dceeff)',
+            border: '2px solid rgba(47,127,209,.3)',
+            boxShadow: '0 12px 24px -14px rgba(23,58,94,.55)'
+          }}
+        >
+          <Music2 className="lb-beat-var h-6 w-6" style={{ color: accent }} />
+        </div>
+      </div>
+
+      {/* De hop nhac + chia len day */}
+      <div
+        className="mx-auto mt-1 flex w-[190px] items-center justify-between rounded-2xl px-3 py-2"
+        style={{
+          background: 'linear-gradient(160deg, #ffffff, #e6f3ff)',
+          border: '1px solid rgba(47,127,209,.22)',
+          boxShadow: '0 14px 26px -18px rgba(23,58,94,.5)'
+        }}
+      >
+        <span
+          className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.16em]"
+          style={{ color: 'rgba(23,58,94,.55)' }}
+        >
+          <Music2 className="h-3 w-3" />
+          Music box
+        </span>
+        <span
+          className="lb-orbit-rev flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-extrabold text-white"
+          style={{ background: accent, animationDuration: playing ? '5s' : '12s' }}
+        >
+          ↻
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** May hat co dien: ken loa toa song nhac, anh nhu bia dia xua */
+function Gramophone({ photos, captions, accent, playing, onOpen }: TemplateStageProps) {
+  return (
+    <div className="shrink-0" style={beatStyle(playing)}>
+      <div className="relative mx-auto h-[152px] w-[230px]">
+        {/* Song am lan ra tu ken loa */}
+        {[0, 1, 2].map((ring) => (
+          <span
+            key={`wave-${ring}`}
+            className="lb-horn-wave absolute left-1/2 top-[54px] h-32 w-32 rounded-full"
+            style={{ border: `2px solid ${accent}`, animationDelay: `${ring}s` }}
+          />
+        ))}
+
+        {/*
+          Ken loa nhin thang tu phia truoc: vanh dong tam + hong ken o phia
+          duoi (noi vao than may). Ban dau dat mot cham den ngay giua nen nhin
+          ra thanh cai vong tron khoet lo - da bo.
+        */}
+        <div
+          className="absolute left-1/2 top-2 h-[100px] w-[100px] -translate-x-1/2 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 46%, #f3d9b3 0 8%, #d9a86c 9% 26%, #b8814a 27% 44%, #96602f 45% 62%, #7c4d22 63% 80%, #5f3c17 81% 100%)',
+            boxShadow: 'inset 0 -10px 22px rgba(58,42,24,.45), 0 16px 26px -18px rgba(58,42,24,.6)'
+          }}
+        >
+          <span
+            className="absolute inset-[20%] rounded-full"
+            style={{ border: '1px solid rgba(255,248,234,.24)' }}
+          />
+          <span
+            className="absolute inset-[34%] rounded-full"
+            style={{ border: '1px solid rgba(255,248,234,.2)' }}
+          />
+          <span
+            className="absolute bottom-[4%] left-1/2 h-4 w-7 -translate-x-1/2 rounded-full"
+            style={{ background: '#3a2a18', opacity: 0.7 }}
+          />
+        </div>
+
+        {/* Than may */}
+        <div
+          className="absolute bottom-0 left-1/2 h-[52px] w-[150px] -translate-x-1/2 rounded-t-[14px]"
+          style={{
+            background: 'linear-gradient(165deg, #b98a52 0%, #8a5a2b 55%, #5f3c17 100%)',
+            boxShadow: 'inset 0 2px 0 rgba(255,255,255,.28), 0 16px 28px -18px rgba(58,42,24,.7)'
+          }}
+        />
+
+        {/* Tay kim: ha xuong khi nhac dang phat */}
+        <span
+          className="absolute bottom-[42px] left-[62%] h-2 w-[76px] origin-left rounded-full"
+          style={{
+            background: 'linear-gradient(90deg, #f4f4f5, #a1a1aa)',
+            transform: playing ? 'rotate(-16deg)' : 'rotate(-28deg)',
+            transition: 'transform 700ms cubic-bezier(.22,.8,.2,1)',
+            boxShadow: '0 2px 6px rgba(58,42,24,.35)'
+          }}
+        />
+        {/* Tru xoay cua tay kim */}
+        <span
+          className="absolute bottom-[37px] left-[62%] h-4 w-4 -translate-x-1/2 rounded-full"
+          style={{ background: 'radial-gradient(circle at 35% 30%, #fffdf6, #8f8f96)' }}
+        />
+      </div>
+
+      {/* Ke bia dia */}
+      <div className="lb-no-scrollbar mt-2 flex snap-x gap-2.5 overflow-x-auto pb-1">
+        {photos.map((src, index) => (
+          <button
+            key={`sleeve-${src}-${index}`}
+            type="button"
+            onClick={() => onOpen(index)}
+            className="w-[128px] shrink-0 snap-start overflow-hidden rounded-lg text-left transition active:scale-[.97]"
+            style={{
+              background: 'var(--lb-card)',
+              border: '1px solid var(--lb-card-border)',
+              boxShadow: '0 12px 24px -18px rgba(58,42,24,.7)'
+            }}
+          >
+            <span className="relative block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={src}
+                alt={`Ảnh kỷ niệm ${index + 1}`}
+                draggable={false}
+                className="aspect-square w-full object-cover"
+              />
+              <span className="absolute left-0 top-0 h-full w-[5px]" style={{ background: 'rgba(58,42,24,.35)' }} />
+            </span>
+            <span className="block px-2 py-1.5 text-[9.5px] font-semibold leading-tight" style={{ color: 'var(--lb-text)' }}>
+              {captions[index] || `Mặt đĩa ${index + 1}`}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Qua cau disco: cau guong xoay, chum sang quet khap san nhay */
+function DiscoBall({ photos, captions, playing, onOpen }: TemplateStageProps) {
+  const glitters = [
+    { left: 12, top: 20, delay: 0 },
+    { left: 82, top: 26, delay: 0.5 },
+    { left: 26, top: 58, delay: 1.1 },
+    { left: 68, top: 66, delay: 1.6 },
+    { left: 48, top: 14, delay: 0.8 },
+    { left: 88, top: 52, delay: 1.3 }
+  ];
+
+  return (
+    <div
+      className="relative shrink-0 overflow-hidden rounded-3xl p-3"
+      style={{
+        ...beatStyle(playing),
+        background: 'linear-gradient(180deg, rgba(13,6,24,.94) 0%, rgba(58,17,80,.62) 100%)',
+        border: '1px solid var(--lb-card-border)'
+      }}
+    >
+      {/* Chum sang xoay */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="lb-disco-beam absolute left-1/2 top-1/2 h-[440px] w-[440px] rounded-full"
+          style={{
+            background:
+              'conic-gradient(from 0deg, rgba(244,114,182,.24) 0deg 9deg, rgba(244,114,182,0) 9deg 45deg, rgba(167,139,250,.22) 45deg 54deg, rgba(167,139,250,0) 54deg 90deg, rgba(34,211,238,.2) 90deg 99deg, rgba(34,211,238,0) 99deg 180deg, rgba(244,114,182,.24) 180deg 189deg, rgba(244,114,182,0) 189deg 225deg, rgba(167,139,250,.22) 225deg 234deg, rgba(167,139,250,0) 234deg 270deg, rgba(34,211,238,.2) 270deg 279deg, rgba(34,211,238,0) 279deg 360deg)',
+            filter: 'blur(2px)'
+          }}
+        />
+      </div>
+
+      {/* Cau guong */}
+      <div
+        className="relative mx-auto h-[84px] w-[84px] rounded-full"
+        style={{
+          backgroundColor: '#2c1f5e',
+          backgroundImage: [
+            'radial-gradient(circle at 34% 26%, rgba(255,255,255,.95) 0 5%, rgba(255,255,255,0) 6%)',
+            'repeating-linear-gradient(0deg, rgba(255,255,255,.4) 0 1px, rgba(255,255,255,0) 1px 8px)',
+            'repeating-linear-gradient(90deg, rgba(255,255,255,.4) 0 1px, rgba(255,255,255,0) 1px 8px)',
+            'radial-gradient(circle at 40% 32%, #b9b0ff 0 20%, #6c58c8 46%, #241748 100%)'
+          ].join(','),
+          boxShadow: '0 14px 28px -14px rgba(167,139,250,.7), inset 0 -8px 16px rgba(0,0,0,.5)'
+        }}
+      />
+      <span
+        className="absolute left-1/2 top-0 h-3 w-[1.5px] -translate-x-1/2"
+        style={{ background: 'rgba(255,255,255,.35)' }}
+      />
+
+      {/* Kim tuyen */}
+      {glitters.map((dot, index) => (
+        <span
+          key={`glitter-${index}`}
+          className="lb-glitter absolute h-1 w-1 rounded-full"
+          style={{
+            left: `${dot.left}%`,
+            top: `${dot.top}%`,
+            background: index % 2 === 0 ? '#f9a8d4' : '#a5f3fc',
+            animationDelay: `${dot.delay}s`
+          }}
+        />
+      ))}
+
+      <div className="relative mt-3 grid grid-cols-2 gap-2.5">
+        {photos.map((src, index) => (
+          <button
+            key={`disco-${src}-${index}`}
+            type="button"
+            onClick={() => onOpen(index)}
+            className="relative overflow-hidden rounded-2xl transition active:scale-[.97]"
+            style={{
+              aspectRatio: index % 3 === 0 ? '3 / 4' : '1 / 1',
+              border: '1px solid rgba(244,114,182,.36)',
+              boxShadow: '0 0 20px -8px rgba(167,139,250,.65)'
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt={`Ảnh kỷ niệm ${index + 1}`} draggable={false} className="h-full w-full object-cover" />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2 pb-1.5 pt-6 text-left text-[10px] font-semibold text-white">
+              {captions[index] || `Khoảnh khắc ${index + 1}`}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 19. BANG DANG KY KIEU TRINH DIEN
+// ----------------------------------------------------------------------------
+// Them mot kieu moi = viet component roi them MOT dong vao bang nay.
+// `Record<TemplateStyle, ...>` bao dam TypeScript bao loi ngay neu thieu.
+// ============================================================================
+
+const TEMPLATE_STAGES: Record<TemplateStyle, (props: TemplateStageProps) => React.ReactElement> = {
+  'galaxy-3d': ({ photos, captions, accent, onOpen }) => (
+    <GalaxyRing photos={photos} captions={captions} accent={accent} onOpen={onOpen} />
+  ),
+  'polaroid-vinyl': ({ photos, captions, accent, playing, receiverName, senderName, onOpen }) => (
+    <>
+      <VinylPlayer playing={playing} accent={accent} receiverName={receiverName} senderName={senderName} />
+      <PolaroidAlbum photos={photos} captions={captions} accent={accent} onOpen={onOpen} />
+    </>
+  ),
+  'neon-equalizer': (props) => <NeonEqualizer {...props} />,
+  'cassette-tape': (props) => <CassetteTape {...props} />,
+  'music-box': (props) => <MusicBoxCarousel {...props} />,
+  'gramophone': (props) => <Gramophone {...props} />,
+  'disco-ball': (props) => <DiscoBall {...props} />,
+  'sweet-trap': ({ photos, captions, accent, onOpen, note }) => (
+    <PhotoGridAlbum photos={photos} captions={captions} accent={accent} onOpen={onOpen} note={note} />
+  ),
+  'blindbox-2010': ({ photos, captions, accent, onOpen, note }) => (
+    <PhotoGridAlbum photos={photos} captions={captions} accent={accent} onOpen={onOpen} note={note} />
+  )
+};
+
+/**
+ * Kieu nao co cong mo rieng (khong mo bang phong bi).
+ * Kieu moi khong khai bao gi o day se tu dong dung phong bi - dung y do.
+ */
+const TEMPLATE_FIRST_GATE: Partial<Record<TemplateStyle, GateStage>> = {
+  'sweet-trap': 'trap',
+  'blindbox-2010': 'blindbox'
+};
+
+// ============================================================================
+// 20. COMPONENT CHINH
 // ============================================================================
 
 export default function Gift3DViewer({
@@ -2365,22 +2943,18 @@ export default function Gift3DViewer({
   const rootVars = useMemo(
     () => ({
       ...(theme.vars as React.CSSProperties),
-      ...(TEMPLATE_VAR_OVERRIDES[style] as React.CSSProperties)
+      ...((TEMPLATE_VARS[style] ?? {}) as React.CSSProperties)
     }),
     [theme, style]
   );
 
   /** Cong dau tien cua tung kieu trinh dien (khi khong co mat khau) */
-  const firstGate = useCallback(
-    (target: TemplateStyle): GateStage =>
-      target === 'sweet-trap' ? 'trap' : target === 'blindbox-2010' ? 'blindbox' : 'envelope',
-    []
-  );
+  const firstGate = useCallback((target: TemplateStyle): GateStage => TEMPLATE_FIRST_GATE[target] ?? 'envelope', []);
 
   const [stage, setStage] = useState<GateStage>(() => {
     if (autoOpen) return 'content';
     if (hasPasscode) return 'passcode';
-    return style === 'sweet-trap' ? 'trap' : style === 'blindbox-2010' ? 'blindbox' : 'envelope';
+    return TEMPLATE_FIRST_GATE[style] ?? 'envelope';
   });
   const [replayKey, setReplayKey] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -2579,31 +3153,16 @@ export default function Gift3DViewer({
           </header>
 
           <div className="mt-3">
-            {style === 'galaxy-3d' && (
-              <GalaxyRing photos={visiblePhotos} captions={captions} accent={accent} onOpen={setLightboxIndex} />
-            )}
-
-            {style === 'polaroid-vinyl' && (
-              <>
-                <VinylPlayer
-                  playing={playing && !muted}
-                  accent={accent}
-                  receiverName={receiverName}
-                  senderName={senderName}
-                />
-                <PolaroidAlbum photos={visiblePhotos} captions={captions} accent={accent} onOpen={setLightboxIndex} />
-              </>
-            )}
-
-            {(style === 'sweet-trap' || style === 'blindbox-2010') && (
-              <PhotoGridAlbum
-                photos={visiblePhotos}
-                captions={captions}
-                accent={accent}
-                onOpen={setLightboxIndex}
-                note={gridNote}
-              />
-            )}
+            {TEMPLATE_STAGES[style]({
+              photos: visiblePhotos,
+              captions,
+              accent,
+              playing: playing && !muted,
+              receiverName,
+              senderName,
+              onOpen: setLightboxIndex,
+              note: gridNote
+            })}
           </div>
 
           <TypewriterLetter

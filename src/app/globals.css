@@ -221,7 +221,7 @@ body {
 
 /* ==========================================================================
    V2 - INTERACTIVE GIFT ENGINE
-   Cac hieu ung cho 4 kieu trinh dien + 3 module gamification.
+   Cac hieu ung cho cac kieu trinh dien + 3 module gamification.
    Tat ca deu chi dung transform/opacity/filter de giu 60fps tren mobile.
    ========================================================================== */
 
@@ -498,6 +498,155 @@ body {
   animation: lb-lightbox-in 0.32s cubic-bezier(0.22, 0.8, 0.2, 1);
 }
 
+/* --------------------------------------------------------------------------
+   CAC KIEU AM NHAC MOI (neon-equalizer, cassette-tape, music-box,
+   gramophone, disco-ball)
+   --------------------------------------------------------------------------
+   Diem chung: tat ca deu la CSS thuan, KHONG dung Web Audio API.
+
+   Ly do rat cu the: file nhac du phong nam o CDN khac origin. Neu dung
+   `createMediaElementSource` de phan tich nhip that thi trinh duyet coi audio
+   la cross-origin va MUTE hoan toan tieng (chi con im lang). Doi lai bang cach
+   gia lap nhip qua bien `--lb-beat`: component dat 0.62s khi nhac dang phat va
+   1.15s khi tam dung. Nguoi dung van thay hieu ung song theo nhac, con tieng
+   thi khong bao gio bi mat.
+   -------------------------------------------------------------------------- */
+
+@keyframes lb-stage-sweep {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: rotate(9deg);
+    opacity: 0.95;
+  }
+}
+
+.lb-stage-beam {
+  animation: lb-stage-sweep 6.5s ease-in-out infinite;
+}
+
+@keyframes lb-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lb-orbit-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.lb-orbit {
+  animation: lb-orbit 26s linear infinite;
+}
+
+/* Chay cung thoi luong nhung nguoc chieu voi .lb-orbit -> anh luon thang dung */
+.lb-orbit-rev {
+  animation: lb-orbit-rev 26s linear infinite;
+}
+
+@keyframes lb-horn-wave {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.55);
+    opacity: 0;
+  }
+}
+
+.lb-horn-wave {
+  animation: lb-horn-wave 3s ease-out infinite;
+}
+
+@keyframes lb-disco-beam {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.lb-disco-beam {
+  animation: lb-disco-beam 16s linear infinite;
+}
+
+@keyframes lb-glitter {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scale(0.72);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.lb-glitter {
+  animation: lb-glitter 2.4s ease-in-out infinite;
+}
+
+@keyframes lb-live-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.72);
+  }
+}
+
+.lb-live-dot {
+  animation: lb-live-dot 1.1s ease-in-out infinite;
+}
+
+@keyframes lb-eq-var {
+  0%,
+  100% {
+    transform: scaleY(0.26);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.lb-eq-var {
+  transform-origin: bottom center;
+  animation: lb-eq-var var(--lb-beat, 0.9s) ease-in-out infinite;
+}
+
+@keyframes lb-beat-var {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.08);
+  }
+  70% {
+    transform: scale(0.99);
+  }
+}
+
+.lb-beat-var {
+  animation: lb-beat-var var(--lb-beat, 0.9s) ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lb-anim-float,
   .lb-seal-pulse,
@@ -511,7 +660,16 @@ body {
   .lb-card-in,
   .lb-lightbox-in,
   .lb-polaroid-in,
-  .lb-polaroid-in-rev {
+  .lb-polaroid-in-rev,
+  .lb-stage-beam,
+  .lb-orbit,
+  .lb-orbit-rev,
+  .lb-horn-wave,
+  .lb-disco-beam,
+  .lb-glitter,
+  .lb-live-dot,
+  .lb-eq-var,
+  .lb-beat-var {
     animation: none !important;
   }
 }

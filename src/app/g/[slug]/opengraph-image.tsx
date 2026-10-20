@@ -14,7 +14,7 @@
 
 import { ImageResponse } from 'next/og';
 import { getGiftBySlugServer } from '@/lib/gift-server';
-import { getTemplateMeta, type TemplateStyle } from '@/lib/constants';
+import { getTemplateMeta } from '@/lib/constants';
 
 export const runtime = 'edge';
 export const alt = 'Một món quà bất ngờ từ LoveBox 3D';
@@ -24,18 +24,10 @@ export const contentType = 'image/png';
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
 
 /**
- * Cau keu goi phai khop voi man hinh DAU TIEN ma nguoi nhan nhin thay.
- *
- * `galaxy-3d` va `polaroid-vinyl` mo dau bang phong bi that, nhung `sweet-trap`
- * vao thang mini-game con `blindbox-2010` vao thang luoi tui mu. Neu dung chung
- * mot cau "Cham de mo phong thu" cho ca 4 thi the preview noi sai su that.
+ * Cau keu goi nam trong catalog kieu trinh dien (`TemplateMeta.cta`), KHONG
+ * con khai bao lai o day. Nho vay khi them kieu moi, the chia se tu dong co
+ * cau dung voi man hinh dau tien ma nguoi nhan nhin thay - khong the quen.
  */
-const TEMPLATE_CTA: Record<TemplateStyle, string> = {
-  'galaxy-3d': 'Chạm để mở phong thư',
-  'polaroid-vinyl': 'Chạm để mở phong thư',
-  'sweet-trap': 'Chạm để trả lời nhé',
-  'blindbox-2010': 'Chạm để xé túi mù'
-};
 
 // ---------------------------------------------------------------------------
 // NAP FONT (Be Vietnam Pro - giay phep OFL)
@@ -136,7 +128,7 @@ export default async function OpenGraphImage({ params }: { params: { slug: strin
 
   // Kieu trinh dien thuc te cua mon qua -> quyet dinh cau keu goi
   const templateMeta = getTemplateMeta(gift?.config?.template);
-  const cta = TEMPLATE_CTA[templateMeta.id];
+  const cta = templateMeta.cta;
 
   // Ten qua dai se tran ra ngoai khung -> cat bot cho an toan
   const displayName = receiverName.length > 18 ? `${receiverName.slice(0, 18)}…` : receiverName;

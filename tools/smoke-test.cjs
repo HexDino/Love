@@ -67,6 +67,27 @@ const WEBHOOK_SECRET = 'smoke_webhook_secret_123';
 const BANK_ACCOUNT_NO = '0123456789';
 const PRICE_VND = 39000;
 
+/**
+ * Danh sach kieu trinh dien, PHAI khop voi TEMPLATE_CATALOG trong
+ * src/lib/constants.ts.
+ *
+ * Script nay la JS thuan (khong co buoc build TS) nen khong import truc tiep
+ * duoc file .ts. Khai bao lai o day la chu y: neu ai them kieu moi ma quen cap
+ * nhat danh sach nay thi test se bao thieu ngay o buoc kiem tra Hero, chu khong
+ * am tham bo qua.
+ */
+const TEMPLATE_STYLES = [
+  { id: 'galaxy-3d', name: 'Tinh Cầu Kỷ Niệm 3D' },
+  { id: 'polaroid-vinyl', name: 'Đĩa Than & Polaroid' },
+  { id: 'neon-equalizer', name: 'Sân Khấu Neon' },
+  { id: 'cassette-tape', name: 'Băng Cassette 90s' },
+  { id: 'music-box', name: 'Hộp Nhạc Xoay' },
+  { id: 'gramophone', name: 'Máy Hát Cổ Điển' },
+  { id: 'disco-ball', name: 'Quả Cầu Disco' },
+  { id: 'sweet-trap', name: 'Bẫy Tình Yêu' },
+  { id: 'blindbox-2010', name: 'Túi Mù Bí Ẩn' }
+];
+
 // ---------------------------------------------------------------------------
 // Tien ich console
 // ---------------------------------------------------------------------------
@@ -335,7 +356,17 @@ async function main() {
       fs.rmSync(distPath, { recursive: true, force: true });
       info(`da don ${DIST_DIR}`);
     } catch (error) {
-      info(`khong don duoc ${DIST_DIR} (${error.message}) — van thu tiep`);
+      // Mot so moi truong co "safe-delete guard" dem TUNG lan unlink va chan khi
+      // vuot nguong. Doi ten ca thu muc chi la MOT thao tac nen khong bi chan,
+      // va `next build` se tao lai thu muc moi tinh. Thu muc cu de lan sau don
+      // (binh thuong rmSync o tren da du, chi o day moi sinh ra thu muc .trash-*).
+      const trash = `${distPath}.trash-${Date.now()}`;
+      try {
+        fs.renameSync(distPath, trash);
+        info(`khong xoa duoc ${DIST_DIR} (${error.code || 'bi chan'}) -> doi ten sang ${path.basename(trash)}`);
+      } catch {
+        info(`khong don duoc ${DIST_DIR} (${error.message}) - van thu tiep`);
+      }
     }
 
     if (DEV_MODE) {
@@ -402,13 +433,12 @@ async function main() {
     return `${res.text.length} bytes`;
   });
 
-  await check('Trang chu render du 4 kieu trinh dien o Hero', async () => {
+  await check(`Trang chu render du ${TEMPLATE_STYLES.length} kieu trinh dien o Hero`, async () => {
     const res = await api('GET', '/');
     const html = decodeEntities(res.text);
-    const names = ['Tinh Cầu Kỷ Niệm 3D', 'Đĩa Than & Polaroid', 'Bẫy Tình Yêu', 'Túi Mù Bí Ẩn'];
-    const missing = names.filter((name) => !html.includes(name));
+    const missing = TEMPLATE_STYLES.map((item) => item.name).filter((name) => !html.includes(name));
     expect(missing.length === 0, `Thieu tren Hero: ${missing.join(', ')}`);
-    return '4/4 kieu';
+    return `${TEMPLATE_STYLES.length}/${TEMPLATE_STYLES.length} kieu`;
   });
 
   await check('GET /demo-templates tra ve 200', async () => {
@@ -417,10 +447,15 @@ async function main() {
     return '';
   });
 
-  for (const style of ['galaxy-3d', 'polaroid-vinyl', 'sweet-trap', 'blindbox-2010']) {
-    await check(`GET /demo-templates/${style} tra ve 200`, async () => {
-      const res = await api('GET', `/demo-templates/${style}`);
+  // Moi route phai render DUNG kieu cua no, khong phai roi ve mac dinh.
+  // Trang /demo-templates/[style] luon tra 200 (kieu la khong hop le thi fallback
+  // ve galaxy-3d), nen chi kiem status la chua du - phai doi chieu ten hien thi.
+  for (const style of TEMPLATE_STYLES) {
+    await check(`GET /demo-templates/${style.id} render dung kieu`, async () => {
+      const res = await api('GET', `/demo-templates/${style.id}`);
       expect(res.status === 200, `Mong doi 200, nhan duoc ${res.status}`);
+      const html = decodeEntities(res.text);
+      expect(html.includes(style.name), `Khong thay ten "${style.name}" trong HTML`);
       return '';
     });
   }

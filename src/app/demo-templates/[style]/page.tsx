@@ -1,13 +1,20 @@
 // ============================================================================
-// Trang xem thu 4 kieu trinh dien cua Gift3DViewer (V2)
+// Trang xem thu tung kieu trinh dien cua Gift3DViewer
 // ----------------------------------------------------------------------------
-// Day KHONG phai trang san pham. Day la trang dev de xem ngay 4 template ma
-// khong can dien form o trang chu (form se duoc noi o Phan 2).
+// Day KHONG phai trang san pham. Day la trang dev de xem ngay tung template ma
+// khong can dien form o trang chu.
 //
 //   /demo-templates/galaxy-3d
 //   /demo-templates/polaroid-vinyl
+//   /demo-templates/neon-equalizer
+//   /demo-templates/cassette-tape
+//   /demo-templates/music-box
+//   /demo-templates/gramophone
+//   /demo-templates/disco-ball
 //   /demo-templates/sweet-trap
 //   /demo-templates/blindbox-2010
+//
+// Danh sach nay tu dong lay tu TEMPLATE_LIST, them kieu moi la co route moi.
 //
 // Them ?passcode=1 de xem man hinh khoa mat ma 4 so.
 // Them ?gate=1 de bo qua cong dau va vao thang noi dung (xem thu nhanh).

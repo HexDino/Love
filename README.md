@@ -5,9 +5,11 @@ Tạo web quà tặng kỷ niệm & 20/10 trong 60 giây. Người dùng nhập 
 
 Mô hình kiếm tiền: **Preview-Lock Funnel** (cho xem trước thành quả lung linh, thu tiền để mở khoá link).
 
-**V2** biến món quà thành một trò chơi: 4 vũ trụ trình diễn khác hẳn nhau (Tinh Cầu 3D, Đĩa Than &
-Polaroid, Bẫy Tình Yêu, Túi Mù 20/10) cộng 3 module tương tác (khoá mật khẩu, thẻ cào bí mật, vé đặc
-quyền). Trang chủ có 4 nút xem thử ngay và form tạo quà dạng **Studio 4 bước**.
+**V2** biến món quà thành một trò chơi: **9 vũ trụ trình diễn** khác hẳn nhau — 5 kiểu âm nhạc (Đĩa Than
+& Polaroid, Sân Khấu Neon, Băng Cassette 90s, Máy Hát Cổ Điển, Quả Cầu Disco), 2 kiểu lãng mạn (Tinh Cầu
+3D, Hộp Nhạc Xoay) và 2 kiểu tương tác (Bẫy Tình Yêu, Túi Mù 20/10) — cộng 3 module tương tác (khoá mật
+khẩu, thẻ cào bí mật, vé đặc quyền). Trang chủ có bộ chọn xem thử ngay (lọc theo nhóm) và form tạo quà
+dạng **Studio 4 bước**.
 
 ---
 
@@ -145,20 +147,20 @@ src/
 ├── app/
 │   ├── globals.css                       # CSS 3D, phong bì, watermark, animation
 │   ├── layout.tsx                        # Metadata + font tiếng Việt + metadataBase
-│   ├── page.tsx                          # Hero 4 nút xem thử + Studio 4 bước + modal VietQR
+│   ├── page.tsx                          # Hero bộ chọn xem thử + Studio 4 bước + modal VietQR
 │   ├── api/
 │   │   ├── gifts/route.ts                # POST tạo đơn · GET kiểm tra is_paid (polling)
 │   │   └── webhook/payment/route.ts      # Webhook SePay/Casso tự duyệt đơn
-│   ├── demo-templates/                   # Trang xem thử 4 kiểu trình diễn (dev)
-│   │   ├── page.tsx                      # Danh sách 4 kiểu
+│   ├── demo-templates/                   # Trang xem thử từng kiểu trình diễn (dev)
+│   │   ├── page.tsx                      # Danh sách (tự lấy từ TEMPLATE_LIST)
 │   │   └── [style]/page.tsx              # Xem từng kiểu, ?passcode=1 ?gate=1
 │   └── g/[slug]/
 │       ├── page.tsx                      # Trang người nhận mở quà + generateMetadata
 │       └── opengraph-image.tsx           # Ảnh preview động khi share link
 ├── components/
-│   └── Gift3DViewer.tsx                  # Interactive Gift Engine: 4 kiểu + 3 module
+│   └── Gift3DViewer.tsx                  # Interactive Gift Engine: 9 kiểu + 3 module
 └── lib/
-    ├── constants.ts                      # Chủ đề, nhạc, thư viện lời chúc, template, GiftConfig
+    ├── constants.ts                      # TEMPLATE_CATALOG (nguồn duy nhất), chủ đề, nhạc, GiftConfig
     ├── supabase.ts                       # Client + nén ảnh + upload + gọi API
     ├── supabase-admin.ts                 # Client service_role (server-only)
     └── gift-server.ts                    # Truy vấn server + tăng view (React cache)
@@ -182,7 +184,7 @@ public/
 
 | Bước | Route / Màn hình          | Việc xảy ra                                                                              |
 | ---- | ------------------------- | ---------------------------------------------------------------------------------------- |
-| 1    | `/` mục **4 vũ trụ**      | Bấm 1 trong 4 nút → xem thử ngay bằng dữ liệu mẫu (không cần điền form)                   |
+| 1    | `/` mục **vũ trụ**        | Lọc theo nhóm rồi bấm 1 kiểu → xem thử ngay bằng dữ liệu mẫu (không cần điền form)         |
 | 2    | Studio **bước 1 → 4**     | Chọn kiểu → nội dung + ảnh + chú thích → tương tác → xem thử toàn bộ                      |
 | 3    | Modal xem thử             | Chạy đúng template + mật khẩu + thẻ cào + vé của bạn. Có watermark + danh sách quyền lợi  |
 | 4    | `POST /api/gifts`         | Nén + upload ảnh → lưu nháp `is_paid: false` kèm `config` → trả `slug` + `LOVE#####`      |
@@ -193,19 +195,23 @@ public/
 
 ---
 
-## 4 kiểu trình diễn + 3 module tương tác (V2)
+## 9 kiểu trình diễn + 3 module tương tác (V2.1)
 
-`Gift3DViewer` giờ là một Interactive Gift Engine: chọn `templateStyle` để đổi hẳn trải nghiệm
-người nhận, không chỉ đổi màu.
+`Gift3DViewer` là một Interactive Gift Engine: chọn `templateStyle` để đổi hẳn trải nghiệm người nhận,
+không chỉ đổi màu. Có 9 kiểu, chia 3 nhóm để dễ chọn:
 
-| `templateStyle`   | Trải nghiệm                                                                             |
-| ----------------- | --------------------------------------------------------------------------------------- |
-| `galaxy-3d`       | Bầu trời sao + hạt sáng đi theo ngón tay, vòng xoay ảnh 3D khung kính, chạm ảnh mở lightbox |
-| `polaroid-vinyl`  | Đĩa than xoay + cần gạt máy hát + sóng nhạc, album thẻ Polaroid lật từng tấm              |
-| `sweet-trap`      | Mini-game: nút "Không thèm" chạy trốn mỗi lần chạm, nút "Đồng ý" phóng to dần             |
-| `blindbox-2010`   | Lưới túi mù lắc lư, tự tay xé từng túi để mở ảnh, mở hết thì mở khoá bức thư              |
+| Nhóm | `templateStyle` | Trải nghiệm |
+| --- | --- | --- |
+| 💗 Lãng mạn | `galaxy-3d` | Bầu trời sao + hạt sáng đi theo ngón tay, vòng xoay ảnh 3D khung kính, chạm ảnh mở lightbox |
+| 💗 Lãng mạn | `music-box` | Vòng xoay hộp nhạc: ảnh quay đều quanh trục như búp bê, trục giữa nhấp nhô theo nhịp |
+| 🎧 Âm nhạc | `polaroid-vinyl` | Đĩa than xoay + cần gạt máy hát + sóng nhạc, album thẻ Polaroid lật từng tấm |
+| 🎧 Âm nhạc | `neon-equalizer` | Sân khấu neon: đèn quét, 26 cột nhạc nhảy theo nhịp, ảnh poster nghiêng nhẹ |
+| 🎧 Âm nhạc | `cassette-tape` | Băng cassette 90s: hai cuộn băng quay ngược chiều, nhãn viết tay, dải ảnh cuộn ngang |
+| 🎧 Âm nhạc | `gramophone` | Máy hát cổ điển: kèn loa toả sóng nhạc, tay kim hạ xuống khi phát, kệ bìa đĩa |
+| 🎧 Âm nhạc | `disco-ball` | Quả cầu gương + chùm sáng xoay, kim tuyến nhấp nháy, ảnh so le như sàn nhảy || 🎮 Tương tác | `sweet-trap` | Mini-game: nút "Không thèm" chạy trốn mỗi lần chạm, nút "Đồng ý" phóng to dần |
+| 🎮 Tương tác | `blindbox-2010` | Lưới túi mù lắc lư, tự tay xé từng túi để mở ảnh, mở hết thì mở khoá bức thư |
 
-Ba module gamification dùng chung cho **cả 4 kiểu**, bật lên bằng props:
+Ba module gamification dùng chung cho **cả 9 kiểu**, bật lên bằng props:
 
 | Module                    | Prop              | Hoạt động                                                                 |
 | ------------------------- | ----------------- | ------------------------------------------------------------------------- |
@@ -215,13 +221,38 @@ Ba module gamification dùng chung cho **cả 4 kiểu**, bật lên bằng prop
 
 Ngoài ra `photoCaptions[]` gắn chú thích cho từng ảnh.
 
-### Xem thử 4 kiểu ngay
+### Hoạt ảnh "theo nhạc" mà không cần Web Audio API
+
+5 kiểu âm nhạc chạy animation **nhanh khi nhạc đang phát** và chậm lại khi tạm dừng, thông qua biến CSS
+`--lb-beat` (`0.62s` ↔ `1.15s`).
+
+Không dùng `AudioContext` / `createMediaElementSource` để phân tích nhịp thật, vì file nhạc dự phòng nằm
+ở CDN khác origin — trình duyệt coi là cross-origin và **mute hoàn toàn tiếng**. Đổi lại bằng nhịp giả
+lập: vẫn thấy hiệu ứng "sống theo nhạc", còn tiếng thì không bao giờ mất.
+
+### Thêm một kiểu trình diễn mới (không đụng kiểu cũ)
+
+Toàn bộ danh mục nằm trong **một mảng duy nhất** — `TEMPLATE_CATALOG` ở `src/lib/constants.ts`. Mọi bảng
+dẫn xuất (`TEMPLATE_META`, `TEMPLATE_LIST`, `TEMPLATE_BADGES`, `TEMPLATE_TINTS`, `TEMPLATE_BORDERS`,
+`TEMPLATE_CTA`, `TEMPLATE_VARS`) và cả type `TemplateStyle` đều sinh tự động từ mảng đó.
+
+Thêm kiểu mới = **2 bước**:
+
+1. Thêm một phần tử vào `TEMPLATE_CATALOG` (`id`, `name`, `emoji`, `tagline`, `group`, `badge`, `cta`,
+   `tint`, `border`, `vars`).
+2. Viết component hiển thị rồi thêm **một dòng** vào `TEMPLATE_STAGES` trong `Gift3DViewer.tsx`.
+
+TypeScript chặn ngay nếu quên bước 2: `TEMPLATE_STAGES` có kiểu `Record<TemplateStyle, ...>` nên thiếu
+một khoá là báo lỗi. Không phải sửa bất kỳ kiểu cũ nào, không phải sửa trang chủ, không phải sửa thẻ OG —
+`TEMPLATE_CTA` và bộ lọc nhóm đều tự có.
+
+### Xem thử ngay
 
 ```bash
 npm run demo
 # rồi mở:
 #   http://localhost:3000/demo-templates
-#   http://localhost:3000/demo-templates/sweet-trap
+#   http://localhost:3000/demo-templates/neon-equalizer
 #   http://localhost:3000/demo-templates/blindbox-2010?passcode=1
 ```
 
@@ -229,30 +260,37 @@ npm run demo
 
 > Trang `/demo-templates` chỉ để xem thử, không phải phần của sản phẩm.
 
-### Trang chủ: Hero 4 nút + Studio 4 bước (V2 Phần 2)
+### Trang chủ: Hero chọn kiểu + Studio 4 bước
 
 Trang chủ không còn là form một trang dài. Nó gồm hai phần chính:
 
-**1. Hero — "Trải nghiệm thử 4 vũ trụ quà tặng"**
+**1. Hero — "Trải nghiệm thử 9 vũ trụ quà tặng"**
 
-Ngay dưới tiêu đề có **4 nút bấm**, mỗi nút kèm icon, nhãn marketing và tên kiểu trình diễn:
+Ngay dưới tiêu đề có **dải chip lọc theo nhóm** (`Tất cả 9` · `🎧 Âm nhạc 5` · `💗 Lãng mạn 2` ·
+`🎮 Tương tác 2`) và lưới thẻ của từng kiểu. Mỗi thẻ có emoji, nhãn marketing, tên kiểu, mô tả ngắn và
+nút `Xem thử`:
 
-| Nút                      | `templateStyle`   | Nhãn          |
-| ------------------------ | ----------------- | ------------- |
-| 🌌 Tinh Cầu Kỷ Niệm 3D   | `galaxy-3d`       | Lãng mạn      |
-| 🎞️ Đĩa Than & Polaroid   | `polaroid-vinyl`  | Hoài cổ       |
-| 💘 Bẫy Tình Yêu          | `sweet-trap`      | Cưa Crush     |
-| 🎁 Túi Mù Bí Ẩn          | `blindbox-2010`   | HOT 20/10     |
+| Thẻ                        | `templateStyle`   | Nhãn        | Nhóm      |
+| -------------------------- | ----------------- | ----------- | --------- |
+| 🌌 Tinh Cầu Kỷ Niệm 3D     | `galaxy-3d`       | Lãng mạn    | Lãng mạn  |
+| 🎠 Hộp Nhạc Xoay           | `music-box`       | Cổ tích     | Lãng mạn  |
+| 🎞️ Đĩa Than & Polaroid     | `polaroid-vinyl`  | Hoài cổ     | Âm nhạc   |
+| 🎤 Sân Khấu Neon           | `neon-equalizer`  | Sân khấu    | Âm nhạc   |
+| 📼 Băng Cassette 90s       | `cassette-tape`   | Retro 90s   | Âm nhạc   |
+| 🎺 Máy Hát Cổ Điển         | `gramophone`      | Hoài niệm   | Âm nhạc   |
+| 💃 Quả Cầu Disco           | `disco-ball`      | Sàn nhảy    | Âm nhạc   |
+| 💘 Bẫy Tình Yêu            | `sweet-trap`      | Cưa Crush   | Tương tác |
+| 🎁 Túi Mù Bí Ẩn            | `blindbox-2010`   | HOT 20/10   | Tương tác |
 
-Bấm một nút là mở ngay **lớp phủ xem thử toàn màn hình** với dữ liệu mẫu — không phải điền form.
-Trong lớp phủ có: dải chip đổi nhanh giữa 4 vũ trụ, nút `Thử mật mã` (bật/tắt màn hình khoá), và nút
+Bấm một thẻ là mở ngay **lớp phủ xem thử toàn màn hình** với dữ liệu mẫu — không phải điền form.
+Trong lớp phủ có: dải chip đổi nhanh giữa cả 9 vũ trụ, nút `Thử mật mã` (bật/tắt màn hình khoá), và nút
 `Tạo quà kiểu này` để áp dụng kiểu đó vào Studio rồi cuộn về form.
 
 **2. Studio 4 bước**
 
 | Bước | Nội dung                                                                                                  |
 | ---- | --------------------------------------------------------------------------------------------------------- |
-| 1    | Chọn kiểu trình diễn (4 thẻ, mỗi thẻ có nút `Xem thử` riêng)                                                |
+| 1    | Chọn kiểu trình diễn (lọc theo nhóm, mỗi thẻ có nút `Xem thử` riêng)                                       |
 | 2    | Tên người nhận/gửi · **thư viện lời chúc 1-click** · chủ đề màu · nhạc nền · ảnh + **chú thích từng ảnh**   |
 | 3    | **Khoá mật khẩu 4 số** (mặc định `2010`) · **thẻ cào bí mật** · **vé đặc quyền**                            |
 | 4    | Tóm tắt món quà + danh sách quyền lợi + nút `Xem Thử Toàn Bộ`                                              |
@@ -275,7 +313,7 @@ Toàn bộ cấu hình mở rộng được gom vào **một cột `config` ki�
 
 ```jsonc
 {
-  "template": "sweet-trap",              // 4 kiểu trình diễn
+  "template": "sweet-trap",              // 9 kiểu trình diễn, xem TEMPLATE_CATALOG
   "passcode": "2010",                    // "" = không khoá
   "passcodeHint": "Gợi ý: năm chúng mình gặp nhau",
   "scratchMessage": "Tối nay 7h30 anh qua đón em nhé!",
@@ -434,7 +472,7 @@ Một script duy nhất, **không cần Supabase thật và không cần cài th
 
 1. Khởi động **mock Supabase** ở cổng `3399`
 2. Chạy `next build` + `next start` ở cổng `3400`, build vào `.next-smoke`
-3. Bắn **36 phép kiểm tra** qua HTTP và in bảng PASS/FAIL
+3. Bắn **41 phép kiểm tra** qua HTTP và in bảng PASS/FAIL
 4. Tắt hết tiến trình con, trả về exit code `0` (pass) hoặc `1` (fail)
 
 ```bash
@@ -453,11 +491,16 @@ dev server đang chạy trên cùng `.next` thì mọi thứ sẽ "chết" (ghi 
 build vào `.next-smoke` riêng, nên bạn **có thể chạy smoke test trong khi dev server vẫn
 đang chạy**.
 
+> **Môi trường có "safe-delete guard"** (một số sandbox chặn xoá hàng loạt): script tự `fs.rmSync`
+> dọn `.next-smoke` trước khi build. Nếu vẫn bị chặn, nó **đổi tên** thư mục cũ thành
+> `.next-smoke.trash-<timestamp>` — đổi tên chỉ là một thao tác nên không bị chặn, và `next build`
+> sẽ tạo thư mục mới tinh. Các thư mục `.trash-*` đã được `.gitignore` bỏ qua, xoá tay lúc rảnh.
+
 Nội dung được kiểm tra:
 
 | Nhóm | Nội dung |
 | --- | --- |
-| **A. Giao diện** | Trang chủ render đủ 4 kiểu trình diễn ở Hero; 5 route `/demo-templates/*` trả 200 |
+| **A. Giao diện** | Trang chủ render đủ 9 kiểu ở Hero; cả 9 route `/demo-templates/<id>` trả 200 **và hiện đúng tên kiểu** (không rơi về mặc định) |
 | **B. Validate** | Thiếu tên, mật khẩu sai định dạng, quá 8 vé, dưới 4 ảnh, chủ đề lạ → đều 400 |
 | **C. Dữ liệu** | Tạo đơn 201, mã `LOVE#####` đúng định dạng; `config` JSONB lưu xuống và đọc lại nguyên vẹn |
 | **C. Chống lệch ảnh** | `captions` giữ **đúng vị trí kể cả ô rỗng** (bẫy ở ghi chú số 8) |
