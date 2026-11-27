@@ -60,8 +60,9 @@ import {
   Wand2,
   X,
   Zap,
-  type LucideIcon
-} from 'lucide-react';
+  type IconComponent
+} from '@/components/icons';
+import { AudienceMark, BrandMark, GroupMark, TemplateMark, ThemeMark } from '@/components/icons/marks';
 import confetti from 'canvas-confetti';
 import Gift3DViewer from '@/components/Gift3DViewer';
 import {
@@ -141,7 +142,7 @@ interface StudioStep {
   short: string;
   /** Tieu de day du cua buoc */
   title: string;
-  icon: LucideIcon;
+  icon: IconComponent;
 }
 
 const STUDIO_STEPS: StudioStep[] = [
@@ -254,7 +255,7 @@ function SettingCard({
   right,
   children
 }: {
-  icon: LucideIcon;
+  icon: IconComponent;
   title: string;
   desc?: string;
   right?: ReactNode;
@@ -264,7 +265,7 @@ function SettingCard({
     <div className="rounded-2xl border border-love-100 bg-love-50/35 p-3.5">
       <div className="flex items-start gap-2.5">
         <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-love-500 shadow-sm">
-          <Icon className="h-4 w-4" />
+          <Icon size={16} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-extrabold leading-tight text-love-900">{title}</p>
@@ -903,7 +904,7 @@ export default function HomePage() {
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-love-400 to-love-600 text-white shadow-md">
-              <Gift className="h-4 w-4" />
+              <BrandMark size={22} />
             </span>
             <div className="leading-none">
               <p className="text-[15px] font-extrabold tracking-tight text-love-700">LoveBox 3D</p>
@@ -936,7 +937,7 @@ export default function HomePage() {
 
         <div className="relative mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-love-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-love-600 shadow-sm">
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles size={16} />
             Món quà khiến người ấy phải bật khóc
           </span>
 
@@ -958,10 +959,10 @@ export default function HomePage() {
               href="#tao-qua"
               className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-love-500 to-love-600 px-7 py-4 text-[15px] font-bold text-white shadow-[0_16px_34px_-12px_rgba(237,30,100,.7)] transition active:scale-95 sm:w-auto"
             >
-              Tạo quà miễn phí <ArrowRight className="h-4 w-4" />
+              Tạo quà miễn phí <ArrowRight size={16} />
             </a>
             <div className="flex items-center gap-2 text-[12px] font-medium text-love-900/60">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 size={16} className="text-emerald-500" />
               Xem thử trước, chỉ trả tiền khi ưng ý
             </div>
           </div>
@@ -987,7 +988,7 @@ export default function HomePage() {
         <div id="vu-tru" className="relative mx-auto mt-11 max-w-3xl scroll-mt-16">
           <div className="text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-love-500/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-love-600">
-              <Play className="h-3 w-3" fill="currentColor" />
+              <Play size={14} fill="currentColor" />
               Bấm là xem được ngay
             </span>
             <h2 className="mt-3 text-[22px] font-extrabold tracking-tight text-love-900 sm:text-[26px]">
@@ -1014,7 +1015,10 @@ export default function HomePage() {
                   : 'border-love-200 bg-white text-love-600'
               }`}
             >
-              ✨ Tất cả {TEMPLATE_LIST.length}
+              <span className="inline-flex items-center gap-1">
+                <Sparkles size={14} />
+                Tất cả {TEMPLATE_LIST.length}
+              </span>
             </button>
             {TEMPLATE_GROUPS.map((group) => {
               const active = templateGroup === group.id;
@@ -1029,7 +1033,10 @@ export default function HomePage() {
                     active ? 'border-love-500 bg-love-500 text-white' : 'border-love-200 bg-white text-love-600'
                   }`}
                 >
-                  {group.emoji} {group.label} {count}
+                  <span className="inline-flex items-center gap-1">
+                    <GroupMark id={group.id} />
+                    {group.label} {count}
+                  </span>
                 </button>
               );
             })}
@@ -1043,7 +1050,9 @@ export default function HomePage() {
                 onClick={() => openDemo(template.id)}
                 className={`group flex flex-col items-center gap-1.5 rounded-3xl border-2 bg-gradient-to-br p-3.5 text-center transition active:scale-[.97] ${TEMPLATE_BORDERS[template.id]} ${TEMPLATE_TINTS[template.id]}`}
               >
-                <span className="text-[30px] leading-none drop-shadow-sm">{template.emoji}</span>
+                <span className="text-love-500 transition group-hover:scale-105">
+                  <TemplateMark id={template.id} size={44} />
+                </span>
                 <span className="rounded-full bg-white/80 px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide text-love-600 shadow-sm">
                   {TEMPLATE_BADGES[template.id]}
                 </span>
@@ -1051,7 +1060,7 @@ export default function HomePage() {
                 <span className="line-clamp-2 text-[10.5px] leading-tight text-love-900/55">{template.tagline}</span>
                 <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-love-600">
                   Xem thử
-                  <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
                 </span>
               </button>
             ))}
@@ -1106,14 +1115,14 @@ export default function HomePage() {
                 onClick={loadSample}
                 className="flex shrink-0 items-center gap-1.5 rounded-full border border-love-200 bg-love-50 px-3 py-2 text-[11.5px] font-semibold text-love-600 transition active:scale-95"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw size={16} />
                 Dữ liệu mẫu
               </button>
             </div>
 
             {!isSupabaseConfigured && (
               <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <AlertCircle size={16} className="mt-0.5 shrink-0 text-amber-600" />
                 <p className="text-[12px] leading-relaxed text-amber-800">
                   <strong>Chưa cấu hình Supabase.</strong> Bạn vẫn xem thử được toàn bộ hiệu ứng 3D, nhưng chưa
                   thể tạo đơn &amp; thanh toán. Mở file <code className="rounded bg-amber-100 px-1">.env.local</code>{' '}
@@ -1151,7 +1160,7 @@ export default function HomePage() {
                               : 'bg-love-100 text-love-500'
                         }`}
                       >
-                        {done ? <Check className="h-3.5 w-3.5" /> : item.id}
+                        {done ? <Check size={16} /> : item.id}
                       </span>
                       <span
                         className={`w-full truncate text-center text-[10px] font-bold leading-tight ${
@@ -1203,7 +1212,10 @@ export default function HomePage() {
                         : 'border-love-200 bg-white text-love-600'
                     }`}
                   >
-                    ✨ Tất cả {TEMPLATE_LIST.length}
+                    <span className="inline-flex items-center gap-1">
+                      <Sparkles size={14} />
+                      Tất cả {TEMPLATE_LIST.length}
+                    </span>
                   </button>
                   {TEMPLATE_GROUPS.map((group) => {
                     const active = templateGroup === group.id;
@@ -1218,7 +1230,10 @@ export default function HomePage() {
                           active ? 'border-love-500 bg-love-500 text-white' : 'border-love-200 bg-white text-love-600'
                         }`}
                       >
-                        {group.emoji} {group.label} {count}
+                        <span className="inline-flex items-center gap-1">
+                          <GroupMark id={group.id} />
+                          {group.label} {count}
+                        </span>
                       </button>
                     );
                   })}
@@ -1255,7 +1270,9 @@ export default function HomePage() {
                           onClick={() => setTemplateStyle(template.id)}
                           className="flex w-full items-start gap-3 text-left"
                         >
-                          <span className="text-[28px] leading-none">{template.emoji}</span>
+                          <span className="shrink-0 text-love-500">
+                            <TemplateMark id={template.id} size={32} />
+                          </span>
                           <span className="min-w-0 flex-1">
                             <span className="inline-flex rounded-full bg-love-500/10 px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide text-love-600">
                               {TEMPLATE_BADGES[template.id]}
@@ -1269,7 +1286,7 @@ export default function HomePage() {
                           </span>
                           {selected && (
                             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-love-500 text-white">
-                              <Check className="h-3 w-3" />
+                              <Check size={14} />
                             </span>
                           )}
                         </button>
@@ -1291,7 +1308,7 @@ export default function HomePage() {
                             onClick={() => openDemo(template.id)}
                             className="flex items-center gap-1 rounded-xl border border-love-200 bg-white px-3 py-2 text-[11.5px] font-bold text-love-600 transition active:scale-[.97]"
                           >
-                            <Play className="h-3 w-3" fill="currentColor" />
+                            <Play size={14} fill="currentColor" />
                             Xem thử
                           </button>
                         </div>
@@ -1301,7 +1318,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-love-100 bg-love-50/60 p-3">
-                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-love-500" />
+                  <Info size={16} className="mt-0.5 shrink-0 text-love-500" />
                   <p className="text-[11.5px] leading-relaxed text-love-900/65">
                     <strong>{templateMeta.name}</strong> — {templateMeta.tagline}. Bạn luôn có thể đổi kiểu
                     trình diễn sau khi đã nhập nội dung.
@@ -1319,7 +1336,7 @@ export default function HomePage() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
                     <span className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-bold text-love-900">
-                      <Heart className="h-3.5 w-3.5 text-love-500" fill="currentColor" />
+                      <Heart size={16} className="text-love-500" fill="currentColor" />
                       Tên người nhận
                     </span>
                     <input
@@ -1334,7 +1351,7 @@ export default function HomePage() {
 
                   <label className="block">
                     <span className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-bold text-love-900">
-                      <Send className="h-3.5 w-3.5 text-love-500" />
+                      <Send size={16} className="text-love-500" />
                       Tên người gửi
                     </span>
                     <input
@@ -1351,7 +1368,7 @@ export default function HomePage() {
                 {/* Thu vien loi chuc 1-click */}
                 <div className="mt-5">
                   <span className="mb-2 flex items-center gap-1.5 text-[12.5px] font-bold text-love-900">
-                    <Sparkles className="h-3.5 w-3.5 text-love-500" />
+                    <Sparkles size={16} className="text-love-500" />
                     Thư viện lời chúc — bấm 1 lần là có ngay
                   </span>
 
@@ -1367,7 +1384,9 @@ export default function HomePage() {
                             active ? 'border-love-500 bg-love-50' : 'border-love-100 bg-white'
                           }`}
                         >
-                          <span className="text-[20px] leading-none">{audience.emoji}</span>
+                          <span className="text-love-500">
+                            <AudienceMark id={audience.id} size={24} />
+                          </span>
                           <span className="text-[11.5px] font-extrabold leading-tight text-love-900">
                             {audience.label}
                           </span>
@@ -1380,7 +1399,7 @@ export default function HomePage() {
                   </div>
 
                   <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-love-900/55">
-                    <Info className="mt-0.5 h-3 w-3 shrink-0 text-love-400" />
+                    <Info size={14} className="mt-0.5 shrink-0 text-love-400" />
                     {activeAudience.hint}. Bấm để dùng ngay — bấm lại vào cùng một nút để đổi sang câu khác.
                   </p>
 
@@ -1419,7 +1438,7 @@ export default function HomePage() {
                 {/* Chu de mau */}
                 <div className="mt-5">
                   <span className="mb-2 flex items-center gap-1.5 text-[12.5px] font-bold text-love-900">
-                    <Palette className="h-3.5 w-3.5 text-love-500" />
+                    <Palette size={16} className="text-love-500" />
                     Chủ đề màu sắc
                   </span>
                   <div className="grid grid-cols-3 gap-2.5">
@@ -1444,14 +1463,17 @@ export default function HomePage() {
                             ))}
                           </span>
                           <span className="mt-2 block text-[11.5px] font-bold leading-tight text-love-900">
-                            {theme.emoji} {theme.name}
+                            <span className="inline-flex items-center gap-1.5">
+                              <ThemeMark id={theme.id} />
+                              {theme.name}
+                            </span>
                           </span>
                           <span className="mt-0.5 block text-[10px] leading-tight text-love-900/50">
                             {theme.tagline}
                           </span>
                           {selected && (
                             <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-love-500 text-white">
-                              <Check className="h-3 w-3" />
+                              <Check size={14} />
                             </span>
                           )}
                         </button>
@@ -1463,7 +1485,7 @@ export default function HomePage() {
                 {/* Nhac nen */}
                 <div className="mt-5">
                   <span className="mb-2 flex items-center gap-1.5 text-[12.5px] font-bold text-love-900">
-                    <Music2 className="h-3.5 w-3.5 text-love-500" />
+                    <Music2 size={16} className="text-love-500" />
                     Nhạc nền
                   </span>
                   <div className="space-y-2">
@@ -1483,7 +1505,7 @@ export default function HomePage() {
                               selected ? 'bg-love-500 text-white' : 'bg-love-100 text-love-500'
                             }`}
                           >
-                            <Music2 className="h-4 w-4" />
+                            <Music2 size={16} />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-[13px] font-bold text-love-900">
@@ -1491,7 +1513,7 @@ export default function HomePage() {
                             </span>
                             <span className="block text-[11px] text-love-900/50">{track.mood}</span>
                           </span>
-                          {selected && <CheckCircle2 className="h-5 w-5 shrink-0 text-love-500" />}
+                          {selected && <CheckCircle2 size={20} className="shrink-0 text-love-500" />}
                         </button>
                       );
                     })}
@@ -1502,7 +1524,7 @@ export default function HomePage() {
                 <div className="mt-5">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-[12.5px] font-bold text-love-900">
-                      <ImagePlus className="h-3.5 w-3.5 text-love-500" />
+                      <ImagePlus size={16} className="text-love-500" />
                       Ảnh kỷ niệm
                     </span>
                     <span
@@ -1534,7 +1556,7 @@ export default function HomePage() {
                       onClick={() => fileInputRef.current?.click()}
                       className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-love-300 bg-love-50/50 px-3 py-3 text-[12.5px] font-bold text-love-600 transition active:scale-[.98]"
                     >
-                      <Upload className="h-4 w-4" />
+                      <Upload size={16} />
                       Tải ảnh lên
                     </button>
                     {photoItems.length > 0 && (
@@ -1543,7 +1565,7 @@ export default function HomePage() {
                         onClick={clearPhotos}
                         className="flex items-center justify-center gap-1.5 rounded-xl border border-love-200 bg-white px-3.5 py-3 text-[12.5px] font-semibold text-love-500 transition active:scale-95"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 size={16} />
                         Xoá hết
                       </button>
                     )}
@@ -1575,7 +1597,7 @@ export default function HomePage() {
                   {photoItems.length > 0 && (
                     <>
                       <p className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-love-900/50">
-                        <PenLine className="h-3 w-3 shrink-0 text-love-400" />
+                        <PenLine size={14} className="shrink-0 text-love-400" />
                         Chú thích cho từng ảnh (không bắt buộc, nhưng sẽ làm món quà “thật” hơn rất nhiều)
                       </p>
                       <div className="mt-2 space-y-2">
@@ -1609,7 +1631,7 @@ export default function HomePage() {
                               aria-label={`Xoá ảnh ${index + 1}`}
                               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-love-50 text-love-500 transition active:scale-90"
                             >
-                              <X className="h-4 w-4" />
+                              <X size={16} />
                             </button>
                           </div>
                         ))}
@@ -1648,7 +1670,7 @@ export default function HomePage() {
                       onClick={() => setPasscode(SAMPLE_PASSCODE)}
                       className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-love-200 bg-white px-3 py-2.5 text-[11.5px] font-bold text-love-600 transition active:scale-95 disabled:opacity-40"
                     >
-                      <Star className="h-3.5 w-3.5" fill="currentColor" />
+                      <Star size={16} fill="currentColor" />
                       Dùng 2010
                     </button>
                     <button
@@ -1657,7 +1679,7 @@ export default function HomePage() {
                       onClick={randomizePasscode}
                       className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-love-200 bg-white px-3 py-2.5 text-[11.5px] font-bold text-love-600 transition active:scale-95 disabled:opacity-40"
                     >
-                      <Dice5 className="h-3.5 w-3.5" />
+                      <Dice5 size={16} />
                       Số ngẫu nhiên
                     </button>
                   </div>
@@ -1680,7 +1702,7 @@ export default function HomePage() {
                     />
                     {passcodeEnabled && !passcodeHint.trim() && (
                       <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-amber-700">
-                        <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
+                        <AlertCircle size={14} className="mt-0.5 shrink-0" />
                         Nên thêm một câu gợi ý, nếu không người ấy sẽ phải thử mò 4 chữ số.
                       </p>
                     )}
@@ -1795,7 +1817,7 @@ export default function HomePage() {
                           key={coupon}
                           className="flex items-center gap-2 rounded-xl border border-dashed border-love-300 bg-white px-3 py-2"
                         >
-                          <Ticket className="h-3.5 w-3.5 shrink-0 text-love-400" />
+                          <Ticket size={16} className="shrink-0 text-love-400" />
                           <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-love-900/80">
                             {coupon}
                           </span>
@@ -1805,7 +1827,7 @@ export default function HomePage() {
                             aria-label={`Bỏ vé ${coupon}`}
                             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-love-50 text-love-500 transition active:scale-90"
                           >
-                            <X className="h-3.5 w-3.5" />
+                            <X size={16} />
                           </button>
                         </div>
                       ))}
@@ -1826,7 +1848,9 @@ export default function HomePage() {
                   </p>
 
                   <div className="mt-3 flex items-center gap-3 rounded-2xl border border-love-100 bg-white p-3">
-                    <span className="text-[28px] leading-none">{templateMeta.emoji}</span>
+                    <span className="shrink-0 text-love-500">
+                      <TemplateMark id={templateMeta.id} size={32} />
+                    </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[13.5px] font-extrabold leading-tight text-love-900">
                         {templateMeta.name}
@@ -1860,7 +1884,7 @@ export default function HomePage() {
 
                 <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-love-100 bg-white p-3.5">
                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-love-100 text-love-600">
-                    <Eye className="h-4 w-4" />
+                    <Eye size={16} />
                   </span>
                   <p className="text-[11.5px] leading-relaxed text-love-900/65">
                     Bản xem thử dùng <strong>đúng ảnh, đúng lời chúc và đúng các module tương tác</strong> của
@@ -1871,14 +1895,14 @@ export default function HomePage() {
                 {/* Quyen loi khi mo khoa */}
                 <div className="mt-3 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-3.5">
                   <p className="flex items-center gap-1.5 text-[12px] font-extrabold text-emerald-800">
-                    <LockOpen className="h-3.5 w-3.5" />
+                    <LockOpen size={16} />
                     Mở khoá sẽ nhận được
                   </p>
                   <ul className="mt-2.5 space-y-2">
                     {UNLOCK_BENEFITS.map((benefit) => (
                       <li key={benefit} className="flex items-start gap-2.5">
                         <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100">
-                          <Check className="h-2.5 w-2.5 text-emerald-700" />
+                          <Check size={14} className="text-emerald-700" />
                         </span>
                         <span className="text-[12px] leading-relaxed text-emerald-900/80">{benefit}</span>
                       </li>
@@ -1891,7 +1915,7 @@ export default function HomePage() {
                   onClick={startPayment}
                   className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-love-200 bg-white px-5 py-3.5 text-[13.5px] font-extrabold text-love-600 transition active:scale-[.98]"
                 >
-                  <Lock className="h-4 w-4" />
+                  <Lock size={16} />
                   Mở khoá vĩnh viễn — {formatVnd(PRICE_VND)}
                 </button>
               </div>
@@ -1900,7 +1924,7 @@ export default function HomePage() {
             {/* ------------------------- LOI ------------------------- */}
             {formError && (
               <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-3">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                <AlertCircle size={16} className="mt-0.5 shrink-0 text-rose-500" />
                 <p className="text-[12.5px] font-medium leading-relaxed text-rose-700">{formError}</p>
               </div>
             )}
@@ -1913,7 +1937,7 @@ export default function HomePage() {
                   onClick={goBack}
                   className="flex items-center justify-center gap-1.5 rounded-2xl border-2 border-love-200 bg-white px-4 py-4 text-[13.5px] font-bold text-love-600 transition active:scale-[.98]"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft size={16} />
                   Quay lại
                 </button>
               )}
@@ -1925,7 +1949,7 @@ export default function HomePage() {
                   className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-love-500 to-love-600 px-6 py-4 text-[15px] font-extrabold text-white shadow-[0_16px_34px_-14px_rgba(237,30,100,.8)] transition active:scale-[.98]"
                 >
                   Tiếp tục
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight size={16} />
                 </button>
               ) : (
                 <button
@@ -1936,12 +1960,12 @@ export default function HomePage() {
                 >
                   {uploadingPreview ? (
                     <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <Loader2 size={20} className="animate-spin" />
                       Đang chuẩn bị...
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-5 w-5" />
+                      <Sparkles size={20} />
                       Xem Thử Toàn Bộ
                     </>
                   )}
@@ -1950,7 +1974,7 @@ export default function HomePage() {
             </div>
 
             <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[11.5px] text-love-900/50">
-              <Info className="h-3.5 w-3.5" />
+              <Info size={16} />
               Miễn phí xem thử. Chỉ trả {formatVnd(PRICE_VND)} khi bạn muốn mở khoá link vĩnh viễn.
             </p>
           </div>
@@ -1965,7 +1989,7 @@ export default function HomePage() {
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-love-600 via-love-500 to-love-400 p-[1.5px] shadow-[0_24px_60px_-24px_rgba(237,30,100,.6)]">
             <div className="rounded-[22px] bg-white p-6 text-center">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-love-100 px-3 py-1.5 text-[11px] font-bold text-love-600">
-                <Zap className="h-3.5 w-3.5" />
+                <Zap size={16} />
                 Một lần duy nhất
               </span>
 
@@ -1987,7 +2011,7 @@ export default function HomePage() {
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100">
-                      <Check className="h-3 w-3 text-emerald-600" />
+                      <Check size={14} className="text-emerald-600" />
                     </span>
                     <span className="text-[13px] leading-relaxed text-love-900/75">{item}</span>
                   </li>
@@ -1998,16 +2022,16 @@ export default function HomePage() {
                 href="#tao-qua"
                 className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-love-500 px-6 py-3.5 text-[14.5px] font-extrabold text-white shadow-lg transition active:scale-[.98]"
               >
-                Tạo quà &amp; mở khoá <ArrowRight className="h-4 w-4" />
+                Tạo quà &amp; mở khoá <ArrowRight size={16} />
               </a>
 
               <div className="mt-4 flex items-center justify-center gap-4 text-[11px] text-love-900/50">
                 <span className="flex items-center gap-1">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                  <ShieldCheck size={16} className="text-emerald-500" />
                   Bảo mật
                 </span>
                 <span className="flex items-center gap-1">
-                  <Clock className="h-3.5 w-3.5 text-emerald-500" />
+                  <Clock size={16} className="text-emerald-500" />
                   Mở khoá tự động
                 </span>
               </div>
@@ -2023,7 +2047,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-2xl text-center">
           <div className="flex items-center justify-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-love-400 to-love-600 text-white">
-              <Gift className="h-3.5 w-3.5" />
+              <Gift size={16} />
             </span>
             <p className="text-[14px] font-extrabold text-love-700">LoveBox 3D</p>
           </div>
@@ -2032,7 +2056,7 @@ export default function HomePage() {
           </p>
           <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-love-900/40">
             <span className="flex items-center gap-1">
-              <Lock className="h-3 w-3" /> Thanh toán an toàn qua VietQR
+              <Lock size={14} /> Thanh toán an toàn qua VietQR
             </span>
             <span className="hidden sm:inline">•</span>
             <span>© {new Date().getFullYear()} LoveBox 3D</span>
@@ -2069,11 +2093,11 @@ export default function HomePage() {
               aria-label="Đóng xem thử"
               className="absolute left-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur transition active:scale-90"
             >
-              <X className="h-5 w-5" />
+              <X size={20} />
             </button>
 
             <span className="absolute left-1/2 top-4 z-40 max-w-[52%] -translate-x-1/2 truncate rounded-full bg-black/45 px-3 py-1.5 text-[10.5px] font-bold text-white backdrop-blur">
-              {TEMPLATE_META[demoStyle].emoji} {TEMPLATE_META[demoStyle].name}
+              {TEMPLATE_META[demoStyle].name}
             </span>
           </div>
 
@@ -2092,7 +2116,7 @@ export default function HomePage() {
                         active ? 'bg-white text-slate-900' : 'bg-white/12 text-white'
                       }`}
                     >
-                      {template.emoji} {TEMPLATE_BADGES[template.id]}
+                      {TEMPLATE_BADGES[template.id]}
                     </button>
                   );
                 })}
@@ -2106,7 +2130,7 @@ export default function HomePage() {
                     demoPasscode ? 'bg-love-500 text-white' : 'bg-white/12 text-white'
                   }`}
                 >
-                  <KeyRound className="h-3 w-3" />
+                  <KeyRound size={14} />
                   {demoPasscode ? 'Đang bật mật mã' : 'Thử mật mã'}
                 </button>
               </div>
@@ -2122,7 +2146,7 @@ export default function HomePage() {
                 onClick={() => applyDemoStyle(demoStyle)}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-love-500 to-love-600 px-6 py-3.5 text-[14px] font-extrabold text-white shadow-[0_16px_34px_-14px_rgba(237,30,100,.9)] transition active:scale-[.98]"
               >
-                <Sparkles className="h-4 w-4" />
+                <Sparkles size={16} />
                 Tạo quà kiểu này
               </button>
             </div>
@@ -2159,7 +2183,7 @@ export default function HomePage() {
               aria-label="Đóng xem thử"
               className="absolute left-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur transition active:scale-90"
             >
-              <X className="h-5 w-5" />
+              <X size={20} />
             </button>
 
             <span className="absolute left-1/2 top-4 z-40 max-w-[52%] -translate-x-1/2 truncate rounded-full bg-black/45 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-white backdrop-blur">
@@ -2172,7 +2196,7 @@ export default function HomePage() {
             <div className="mx-auto max-w-lg">
               <div className="flex items-start gap-2.5">
                 <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-love-500/15">
-                  <Lock className="h-4 w-4 text-love-400" />
+                  <Lock size={16} className="text-love-400" />
                 </span>
                 <div className="min-w-0">
                   <p className="text-[13.5px] font-bold text-white">Bản xem thử (Chưa lưu)</p>
@@ -2185,7 +2209,7 @@ export default function HomePage() {
 
               {hasPasscodeConfigured && (
                 <div className="mt-3 flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2">
-                  <KeyRound className="h-3.5 w-3.5 shrink-0 text-love-300" />
+                  <KeyRound size={16} className="shrink-0 text-love-300" />
                   <p className="text-[11.5px] text-white/70">
                     Mật khẩu xem thử của bạn: <strong className="tracking-widest text-white">{passcode}</strong>
                   </p>
@@ -2195,7 +2219,7 @@ export default function HomePage() {
               <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {UNLOCK_BENEFITS.map((benefit) => (
                   <li key={benefit} className="flex items-start gap-2">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <Check size={16} className="mt-0.5 shrink-0 text-emerald-400" />
                     <span className="text-[11.5px] leading-snug text-white/70">{benefit}</span>
                   </li>
                 ))}
@@ -2206,7 +2230,7 @@ export default function HomePage() {
                 onClick={startPayment}
                 className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-love-500 to-love-600 px-6 py-4 text-[15px] font-extrabold text-white shadow-[0_16px_34px_-14px_rgba(237,30,100,.9)] transition active:scale-[.98]"
               >
-                <Lock className="h-4 w-4" />
+                <Lock size={16} />
                 Mở khoá ngay — {formatVnd(PRICE_VND)}
               </button>
 
@@ -2232,7 +2256,7 @@ export default function HomePage() {
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-love-100 bg-white/95 px-5 py-3.5 backdrop-blur">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-love-100 text-love-600">
-                  {payStage === 'paid' ? <CheckCircle2 className="h-4 w-4" /> : <Banknote className="h-4 w-4" />}
+                  {payStage === 'paid' ? <CheckCircle2 size={16} /> : <Banknote className="h-4 w-4" />}
                 </span>
                 <p className="text-[14px] font-extrabold text-love-900">
                   {payStage === 'paid' ? 'Mở khoá thành công!' : 'Thanh toán mở khoá'}
@@ -2244,7 +2268,7 @@ export default function HomePage() {
                 aria-label="Đóng"
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-love-50 text-love-500 transition active:scale-90"
               >
-                <X className="h-4 w-4" />
+                <X size={16} />
               </button>
             </div>
 
@@ -2254,7 +2278,7 @@ export default function HomePage() {
               {/* ---------------------------------------------------------- */}
               {payStage === 'preparing' && (
                 <div className="flex flex-col items-center py-10 text-center">
-                  <Loader2 className="h-10 w-10 animate-spin text-love-500" />
+                  <Loader2 size={40} className="animate-spin text-love-500" />
                   <p className="mt-4 text-[15px] font-bold text-love-900">Đang chuẩn bị món quà...</p>
                   <p className="mt-1.5 text-[12.5px] text-love-900/60">
                     {uploadProgress.total > 0
@@ -2294,7 +2318,7 @@ export default function HomePage() {
                         isUrgent ? 'bg-rose-100 text-rose-600' : 'bg-white text-love-600'
                       }`}
                     >
-                      <Clock className="h-3.5 w-3.5" />
+                      <Clock size={16} />
                       <span className="text-[13px] font-extrabold tabular-nums">{countdownLabel}</span>
                     </div>
                   </div>
@@ -2310,7 +2334,7 @@ export default function HomePage() {
                         className="h-[248px] w-[248px] rounded-xl object-contain"
                       />
                       <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-love-900/55">
-                        <QrCode className="h-3.5 w-3.5" />
+                        <QrCode size={16} />
                         Mở app ngân hàng và quét mã
                       </p>
                     </div>
@@ -2344,9 +2368,9 @@ export default function HomePage() {
                         className="flex shrink-0 items-center gap-1.5 rounded-lg bg-love-500 px-3 py-2 text-[11.5px] font-bold text-white transition active:scale-95"
                       >
                         {copiedKey === 'transfer' ? (
-                          <Check className="h-3.5 w-3.5" />
+                          <Check size={16} />
                         ) : (
-                          <Copy className="h-3.5 w-3.5" />
+                          <Copy size={16} />
                         )}
                         {copiedKey === 'transfer' ? 'Đã chép' : 'Chép'}
                       </button>
@@ -2356,14 +2380,14 @@ export default function HomePage() {
                   {/* Quyen loi khi mo khoa */}
                   <div className="mt-4 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-3.5">
                     <p className="flex items-center gap-1.5 text-[12px] font-extrabold text-emerald-800">
-                      <LockOpen className="h-3.5 w-3.5" />
+                      <LockOpen size={16} />
                       Sau khi chuyển khoản, bạn nhận được
                     </p>
                     <ul className="mt-2.5 space-y-2">
                       {UNLOCK_BENEFITS.map((benefit) => (
                         <li key={benefit} className="flex items-start gap-2.5">
                           <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100">
-                            <Check className="h-2.5 w-2.5 text-emerald-700" />
+                            <Check size={14} className="text-emerald-700" />
                           </span>
                           <span className="text-[12px] leading-relaxed text-emerald-900/80">{benefit}</span>
                         </li>
@@ -2372,7 +2396,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                    <AlertCircle size={16} className="mt-0.5 shrink-0 text-amber-600" />
                     <p className="text-[12px] leading-relaxed text-amber-800">
                       Nhập <strong>đúng nội dung chuyển khoản</strong> ở trên. Hệ thống tự động kiểm tra mỗi 3
                       giây và mở khoá ngay khi nhận được tiền.
@@ -2380,7 +2404,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-love-50 py-3">
-                    <Loader2 className="h-4 w-4 animate-spin text-love-500" />
+                    <Loader2 size={16} className="animate-spin text-love-500" />
                     <span className="text-[12.5px] font-semibold text-love-900/70">
                       Đang chờ chuyển khoản...
                     </span>
@@ -2394,11 +2418,11 @@ export default function HomePage() {
                   >
                     {manualChecking ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" /> Đang kiểm tra...
+                        <Loader2 size={16} className="animate-spin" /> Đang kiểm tra...
                       </>
                     ) : (
                       <>
-                        <RefreshCw className="h-4 w-4" /> Tôi đã chuyển khoản
+                        <RefreshCw size={16} /> Tôi đã chuyển khoản
                       </>
                     )}
                   </button>
@@ -2425,7 +2449,7 @@ export default function HomePage() {
               {payStage === 'expired' && draft && (
                 <div className="py-6 text-center">
                   <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100">
-                    <Clock className="h-7 w-7 text-amber-600" />
+                    <Clock size={28} className="text-amber-600" />
                   </span>
                   <p className="mt-4 text-[15px] font-extrabold text-love-900">Phiên hiển thị mã đã hết</p>
                   <p className="mt-1.5 text-[12.5px] leading-relaxed text-love-900/60">
@@ -2437,7 +2461,7 @@ export default function HomePage() {
                     onClick={resetPayment}
                     className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-love-500 px-5 py-3.5 text-[14px] font-extrabold text-white transition active:scale-[.98]"
                   >
-                    <RefreshCw className="h-4 w-4" /> Hiển thị lại mã QR
+                    <RefreshCw size={16} /> Hiển thị lại mã QR
                   </button>
                 </div>
               )}
@@ -2448,7 +2472,7 @@ export default function HomePage() {
               {payStage === 'error' && (
                 <div className="py-6">
                   <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4">
-                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-500" />
+                    <AlertCircle size={20} className="mt-0.5 shrink-0 text-rose-500" />
                     <div>
                       <p className="text-[13.5px] font-bold text-rose-700">Không tạo được đơn hàng</p>
                       <p className="mt-1 text-[12.5px] leading-relaxed text-rose-600">{payError}</p>
@@ -2459,7 +2483,7 @@ export default function HomePage() {
                     onClick={startPayment}
                     className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-love-500 px-5 py-3.5 text-[14px] font-extrabold text-white transition active:scale-[.98]"
                   >
-                    <RefreshCw className="h-4 w-4" /> Thử lại
+                    <RefreshCw size={16} /> Thử lại
                   </button>
                 </div>
               )}
@@ -2471,7 +2495,7 @@ export default function HomePage() {
                 <div className="pb-2">
                   <div className="text-center">
                     <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-                      <CheckCircle2 className="h-9 w-9 text-emerald-600" />
+                      <CheckCircle2 size={36} className="text-emerald-600" />
                     </span>
                     <p className="mt-3 text-[17px] font-extrabold text-love-900">Món quà đã được mở khoá!</p>
                     <p className="mt-1.5 text-[12.5px] leading-relaxed text-love-900/60">
@@ -2482,7 +2506,7 @@ export default function HomePage() {
                   {/* Link */}
                   <div className="mt-5 rounded-2xl border border-love-100 bg-love-50/60 p-3.5">
                     <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-love-900/55">
-                      <Link2 className="h-3.5 w-3.5" /> Link chia sẻ của bạn
+                      <Link2 size={16} /> Link chia sẻ của bạn
                     </p>
                     <p className="break-all rounded-xl bg-white px-3 py-2.5 text-[12.5px] font-semibold text-love-700">
                       {giftUrl}
@@ -2493,7 +2517,7 @@ export default function HomePage() {
                         onClick={() => copyText(giftUrl, 'link')}
                         className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-love-500 px-3 py-2.5 text-[12.5px] font-bold text-white transition active:scale-95"
                       >
-                        {copiedKey === 'link' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                        {copiedKey === 'link' ? <Check size={16} /> : <Copy className="h-4 w-4" />}
                         {copiedKey === 'link' ? 'Đã chép link' : 'Chép link'}
                       </button>
                       <a
@@ -2502,7 +2526,7 @@ export default function HomePage() {
                         rel="noopener noreferrer"
                         className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-love-200 bg-white px-3 py-2.5 text-[12.5px] font-bold text-love-600 transition active:scale-95"
                       >
-                        <ExternalLink className="h-4 w-4" /> Mở trang quà
+                        <ExternalLink size={16} /> Mở trang quà
                       </a>
                     </div>
                   </div>
@@ -2510,7 +2534,7 @@ export default function HomePage() {
                   {/* Thiep QR */}
                   <div className="mt-4 overflow-hidden rounded-2xl border border-love-100 bg-gradient-to-br from-love-50 to-white p-4 text-center">
                     <p className="flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-love-900/55">
-                      <QrCode className="h-3.5 w-3.5" /> Thiệp QR kỹ thuật số
+                      <QrCode size={16} /> Thiệp QR kỹ thuật số
                     </p>
 
                     <div className="mx-auto mt-3 max-w-[300px] rounded-2xl bg-white p-4 shadow-sm ring-1 ring-love-100">
@@ -2536,7 +2560,7 @@ export default function HomePage() {
                     </div>
 
                     <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-love-900/45">
-                      <Star className="h-3.5 w-3.5 text-amber-400" fill="currentColor" />
+                      <Star size={16} className="text-amber-400" fill="currentColor" />
                       Chụp màn hình thiệp này và gửi cho người ấy
                     </div>
                   </div>

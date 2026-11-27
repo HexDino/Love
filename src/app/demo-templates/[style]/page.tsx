@@ -21,7 +21,7 @@
 // ============================================================================
 
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@/components/icons';
 import Gift3DViewer from '@/components/Gift3DViewer';
 import {
   isTemplateStyle,
@@ -76,7 +76,7 @@ export default function DemoTemplatePage({ params, searchParams }: PageProps) {
           href="/demo-templates"
           className="flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-1.5 text-[10.5px] font-semibold text-white transition active:scale-95"
         >
-          <ArrowLeft className="h-3 w-3" />
+          <ArrowLeft size={14} />
           Tất cả
         </Link>
         {TEMPLATE_LIST.map((template) => (
@@ -89,7 +89,7 @@ export default function DemoTemplatePage({ params, searchParams }: PageProps) {
               color: template.id === style ? '#111111' : '#ffffff'
             }}
           >
-            {template.emoji} {template.name}
+            {template.name}
           </Link>
         ))}
         <Link

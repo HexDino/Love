@@ -8,7 +8,7 @@
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Gift, Heart, Home, Lock, Sparkles } from 'lucide-react';
+import { Gift, Heart, Home, Lock, Sparkles } from '@/components/icons';
 import Gift3DViewer from '@/components/Gift3DViewer';
 import { getGiftBySlugServer, incrementGiftView } from '@/lib/gift-server';
 import { getTemplateMeta, hasInteractiveConfig } from '@/lib/constants';
@@ -82,7 +82,7 @@ function NotFoundView() {
   return (
     <Shell>
       <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-love-100">
-        <Gift className="h-8 w-8 text-love-500" />
+        <Gift size={32} className="text-love-500" />
       </span>
       <h1 className="mt-4 text-[19px] font-extrabold tracking-tight text-love-900">
         Không tìm thấy món quà
@@ -95,7 +95,7 @@ function NotFoundView() {
         href="/"
         className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-love-500 px-5 py-3.5 text-[14px] font-extrabold text-white shadow-lg transition active:scale-[.98]"
       >
-        <Sparkles className="h-4 w-4" />
+        <Sparkles size={16} />
         Tự tạo món quà của bạn
       </Link>
     </Shell>
@@ -106,7 +106,7 @@ function LockedView({ receiverName, senderName }: { receiverName: string; sender
   return (
     <Shell>
       <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
-        <Lock className="h-7 w-7 text-amber-600" />
+        <Lock size={28} className="text-amber-600" />
       </span>
       <h1 className="mt-4 text-[19px] font-extrabold tracking-tight text-love-900">
         Món quà chưa được mở khoá
@@ -117,14 +117,14 @@ function LockedView({ receiverName, senderName }: { receiverName: string; sender
         hiện ra ngay khi người gửi thanh toán xong.
       </p>
       <div className="mt-5 flex items-center justify-center gap-1.5 text-[11.5px] text-love-900/45">
-        <Heart className="h-3.5 w-3.5 text-love-400" fill="currentColor" />
+        <Heart size={16} className="text-love-400" fill="currentColor" />
         Hãy nhắn cho người gửi để hoàn tất nhé
       </div>
       <Link
         href="/"
         className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-love-200 bg-white px-5 py-3.5 text-[13.5px] font-bold text-love-600 transition active:scale-[.98]"
       >
-        <Sparkles className="h-4 w-4" />
+        <Sparkles size={16} />
         Tự tạo món quà của bạn
       </Link>
     </Shell>
@@ -174,7 +174,7 @@ export default async function GiftPage({ params }: GiftPageProps) {
         href="/"
         className="absolute left-3 top-3 z-50 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[11px] font-bold text-white/85 backdrop-blur transition active:scale-95"
       >
-        <Home className="h-3.5 w-3.5" />
+        <Home size={16} />
         LoveBox 3D
       </Link>
     </main>

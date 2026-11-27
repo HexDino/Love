@@ -4,6 +4,7 @@
 // ============================================================================
 
 import Link from 'next/link';
+import { TemplateMark } from '@/components/icons/marks';
 import { TEMPLATE_GROUPS, TEMPLATE_LIST } from '@/lib/constants';
 
 export const metadata = {
@@ -25,7 +26,9 @@ export default function DemoTemplatesIndex() {
           {TEMPLATE_LIST.map((template) => (
             <div key={template.id} className="rounded-2xl border border-white/12 bg-white/[0.05] p-4">
               <div className="flex items-start gap-3">
-                <span className="text-2xl leading-none">{template.emoji}</span>
+                <span className="mt-0.5 shrink-0 text-white/85">
+                  <TemplateMark id={template.id} size={28} />
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <p className="text-[15px] font-bold">{template.name}</p>

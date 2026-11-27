@@ -1,5 +1,10 @@
 // ============================================================================
 // LoveBox 3D - hang so dung chung: chu de mau, nhac nen, goi y loi chuc
+// ----------------------------------------------------------------------------
+// LUU Y: khong con truong `emoji` o bat ky bang nao trong file nay.
+// Bieu tuong (chu de, kieu trinh dien, nhom, doi tuong nguoi nhan) duoc ve bang
+// SVG trong `src/components/icons/marks.tsx` va tra cuu theo `id`, nho vay
+// hinh dang + kich thuoc + mau net giong nhau tuyet doi tren moi thiet bi.
 // ============================================================================
 
 export type ThemeId = 'pastel-pink' | 'starry-night' | 'warm-sunset';
@@ -7,7 +12,6 @@ export type ThemeId = 'pastel-pink' | 'starry-night' | 'warm-sunset';
 export interface GiftTheme {
   id: ThemeId;
   name: string;
-  emoji: string;
   tagline: string;
   /** Mau xem truoc tren nut chon chu de */
   swatch: [string, string, string];
@@ -19,7 +23,6 @@ export const THEMES: Record<ThemeId, GiftTheme> = {
   'pastel-pink': {
     id: 'pastel-pink',
     name: 'Hồng Pastel',
-    emoji: '🌸',
     tagline: 'Dịu dàng, ngọt ngào, nữ tính',
     swatch: ['#ffd9e6', '#ff9dbf', '#fff4f8'],
     vars: {
@@ -44,7 +47,6 @@ export const THEMES: Record<ThemeId, GiftTheme> = {
   'starry-night': {
     id: 'starry-night',
     name: 'Đêm Sao Lấp Lánh',
-    emoji: '🌌',
     tagline: 'Huyền bí, sâu lắng, sang trọng',
     swatch: ['#141a3d', '#8ab4ff', '#f0f4ff'],
     vars: {
@@ -69,7 +71,6 @@ export const THEMES: Record<ThemeId, GiftTheme> = {
   'warm-sunset': {
     id: 'warm-sunset',
     name: 'Hoàng Hôn Ấm Áp',
-    emoji: '🌇',
     tagline: 'Ấm nồng, cháy bỏng, lãng mạn',
     swatch: ['#7a2f14', '#ff9a52', '#ffe2c4'],
     vars: {
@@ -197,7 +198,6 @@ export type TemplateGroup = 'music' | 'romance' | 'game';
 interface TemplateDefinition {
   id: string;
   name: string;
-  emoji: string;
   tagline: string;
   group: TemplateGroup;
   /** Nhan marketing ngan hien tren the chon */
@@ -235,7 +235,6 @@ const TEMPLATE_CATALOG = [
   {
     id: 'galaxy-3d',
     name: 'Tinh Cầu Kỷ Niệm 3D',
-    emoji: '🌌',
     tagline: 'Vòng xoay ảnh 3D giữa bầu trời sao',
     group: 'romance',
     badge: 'Lãng mạn',
@@ -255,7 +254,6 @@ const TEMPLATE_CATALOG = [
   {
     id: 'polaroid-vinyl',
     name: 'Đĩa Than & Polaroid',
-    emoji: '🎞️',
     tagline: 'Nhạc xoay, ảnh phim hoài cổ',
     group: 'music',
     badge: 'Hoài cổ',
@@ -275,7 +273,6 @@ const TEMPLATE_CATALOG = [
   {
     id: 'neon-equalizer',
     name: 'Sân Khấu Neon',
-    emoji: '🎤',
     tagline: 'Cột nhạc nhảy theo nhịp, ảnh như poster concert',
     group: 'music',
     badge: 'Sân khấu',
@@ -295,7 +292,6 @@ const TEMPLATE_CATALOG = [
   {
     id: 'cassette-tape',
     name: 'Băng Cassette 90s',
-    emoji: '📼',
     tagline: 'Cuộn băng quay, ảnh in trên dải băng',
     group: 'music',
     badge: 'Retro 90s',
@@ -315,7 +311,6 @@ const TEMPLATE_CATALOG = [
   {
     id: 'music-box',
     name: 'Hộp Nhạc Xoay',
-    emoji: '🎠',
     tagline: 'Vòng xoay hộp nhạc, ảnh quay đều như búp bê',
     group: 'romance',
     badge: 'Cổ tích',
@@ -335,7 +330,6 @@ const TEMPLATE_CATALOG = [
   {
     id: 'gramophone',
     name: 'Máy Hát Cổ Điển',
-    emoji: '🎺',
     tagline: 'Kèn loa toả sóng nhạc, ảnh như bìa đĩa xưa',
     group: 'music',
     badge: 'Hoài niệm',
@@ -355,7 +349,6 @@ const TEMPLATE_CATALOG = [
   {
     id: 'disco-ball',
     name: 'Quả Cầu Disco',
-    emoji: '💃',
     tagline: 'Cầu gương xoay, ánh sáng nhảy khắp sàn',
     group: 'music',
     badge: 'Sàn nhảy',
@@ -375,7 +368,6 @@ const TEMPLATE_CATALOG = [
   {
     id: 'sweet-trap',
     name: 'Bẫy Tình Yêu',
-    emoji: '💘',
     tagline: 'Mini-game nút từ chối chạy trốn',
     group: 'game',
     badge: 'Cưa Crush',
@@ -395,7 +387,6 @@ const TEMPLATE_CATALOG = [
   {
     id: 'blindbox-2010',
     name: 'Túi Mù Bí Ẩn',
-    emoji: '🎁',
     tagline: 'Tự tay xé túi mù để mở ảnh',
     group: 'game',
     badge: 'HOT 20/10',
@@ -468,14 +459,13 @@ export const TEMPLATE_VARS = mapByStyle('vars');
 export interface TemplateGroupMeta {
   id: TemplateGroup;
   label: string;
-  emoji: string;
   hint: string;
 }
 
 export const TEMPLATE_GROUPS: TemplateGroupMeta[] = [
-  { id: 'music', label: 'Âm nhạc', emoji: '🎧', hint: 'Sân khấu, băng đĩa, hộp nhạc' },
-  { id: 'romance', label: 'Lãng mạn', emoji: '💗', hint: 'Thơ mộng, sâu lắng' },
-  { id: 'game', label: 'Tương tác', emoji: '🎮', hint: 'Có mini-game để mở quà' }
+  { id: 'music', label: 'Âm nhạc', hint: 'Sân khấu, băng đĩa, hộp nhạc' },
+  { id: 'romance', label: 'Lãng mạn', hint: 'Thơ mộng, sâu lắng' },
+  { id: 'game', label: 'Tương tác', hint: 'Có mini-game để mở quà' }
 ];
 
 /** Loc danh sach kieu trinh dien theo nhom. `all` = toan bo. */
@@ -630,7 +620,6 @@ export function hasInteractiveConfig(config: GiftConfig): boolean {
 export interface WishAudience {
   id: 'lover' | 'crush' | 'family';
   label: string;
-  emoji: string;
   badge: string;
   hint: string;
   wishes: string[];
@@ -640,7 +629,6 @@ export const WISH_AUDIENCES: WishAudience[] = [
   {
     id: 'lover',
     label: 'Người yêu',
-    emoji: '💕',
     badge: 'HOT 20/10',
     hint: 'Ngọt ngào, sâu lắng, dành cho người đang yêu',
     wishes: [
@@ -654,7 +642,6 @@ export const WISH_AUDIENCES: WishAudience[] = [
   {
     id: 'crush',
     label: 'Crush',
-    emoji: '💌',
     badge: 'Cưa Crush',
     hint: 'Dễ thương, hơi ngập ngừng, đủ để gây thương nhớ',
     wishes: [
@@ -668,7 +655,6 @@ export const WISH_AUDIENCES: WishAudience[] = [
   {
     id: 'family',
     label: 'Mẹ / Chị',
-    emoji: '🌷',
     badge: 'Ấm áp',
     hint: 'Lễ phép, biết ơn, dành cho người thân trong nhà',
     wishes: [

@@ -18,7 +18,7 @@ dạng **Studio 4 bước**.
 | Thành phần  | Công nghệ                                                          |
 | ----------- | ------------------------------------------------------------------ |
 | Framework   | Next.js 14 (App Router) + TypeScript                               |
-| Giao diện   | Tailwind CSS, Lucide React, pháo hoa `canvas-confetti`             |
+| Giao diện   | Tailwind CSS, bộ icon SVG tự vẽ (duotone), pháo hoa `canvas-confetti` |
 | Hiệu ứng 3D | CSS 3D Perspective (`transform-style: preserve-3d`) — không WebGL  |
 | Mưa tim/hoa | HTML5 Canvas thuần                                                 |
 | Database    | Supabase (Postgres + Storage), gói Free                            |
@@ -47,7 +47,7 @@ Nếu muốn cài thủ công từng gói, đây là danh sách đầy đủ:
 # Thư viện chạy thật (production)
 npm install next@14.2.15 react@^18.3.1 react-dom@^18.3.1 \
   @supabase/supabase-js@^2.45.4 canvas-confetti@^1.9.3 \
-  lucide-react@^0.447.0 server-only@^0.0.1
+  server-only@^0.0.1
 
 # Thư viện chỉ dùng khi phát triển (dev)
 npm install -D typescript@^5.6.3 @types/node@^20.16.11 @types/react@^18.3.11 \
@@ -158,7 +158,10 @@ src/
 │       ├── page.tsx                      # Trang người nhận mở quà + generateMetadata
 │       └── opengraph-image.tsx           # Ảnh preview động khi share link
 ├── components/
-│   └── Gift3DViewer.tsx                  # Interactive Gift Engine: 9 kiểu + 3 module
+│   ├── Gift3DViewer.tsx                  # Interactive Gift Engine: 9 kiểu + 3 module
+│   └── icons/
+│       ├── index.tsx                     # 52 icon nét 1.6 kiểu duotone (thay lucide-react)
+│       └── marks.tsx                     # "mark" minh họa 32x32: kiểu / nhóm / chủ đề / người nhận
 └── lib/
     ├── constants.ts                      # TEMPLATE_CATALOG (nguồn duy nhất), chủ đề, nhạc, GiftConfig
     ├── supabase.ts                       # Client + nén ảnh + upload + gọi API
@@ -238,13 +241,83 @@ dẫn xuất (`TEMPLATE_META`, `TEMPLATE_LIST`, `TEMPLATE_BADGES`, `TEMPLATE_TIN
 
 Thêm kiểu mới = **2 bước**:
 
-1. Thêm một phần tử vào `TEMPLATE_CATALOG` (`id`, `name`, `emoji`, `tagline`, `group`, `badge`, `cta`,
-   `tint`, `border`, `vars`).
+1. Thêm một phần tử vào `TEMPLATE_CATALOG` (`id`, `name`, `tagline`, `group`, `badge`, `cta`, `tint`,
+   `border`, `vars`) — **không có trường `emoji` nữa**, hình đại diện lấy từ `TemplateMark`.
 2. Viết component hiển thị rồi thêm **một dòng** vào `TEMPLATE_STAGES` trong `Gift3DViewer.tsx`.
+   2b. Vẽ huy hiệu 32×32 cho kiểu mới vào `TEMPLATE_ART` (`src/components/icons/marks.tsx`) — bắt buộc,
+   vì `TEMPLATE_ART` có kiểu `Record<TemplateStyle, ...>`, thiếu là TypeScript báo lỗi ngay.
 
 TypeScript chặn ngay nếu quên bước 2: `TEMPLATE_STAGES` có kiểu `Record<TemplateStyle, ...>` nên thiếu
 một khoá là báo lỗi. Không phải sửa bất kỳ kiểu cũ nào, không phải sửa trang chủ, không phải sửa thẻ OG —
 `TEMPLATE_CTA` và bộ lọc nhóm đều tự có.
+
+## Bộ icon riêng (thay emoji và lucide-react)
+
+Dự án từng dùng `lucide-react` cho icon giao diện và emoji (🌌 🎞️ 🎤…) cho hình đại diện kiểu trình diễn.
+Cả hai đều bị bỏ:
+
+- **lucide-react** đã gỡ khỏi `package.json`. Icon giờ là file `src/components/icons/index.tsx` — 52
+  icon nét 1.6 kiểu **duotone** (moột khoi nen mo `fillOpacity 0.13` phía sau net), khung 24×24, vung an
+  toan 3..21, `100% currentColor` nen tu doi mau theo chu de sang/toi.
+- **emoji** đã bo het truong `emoji` trong `constants.ts`. Hinh dai dien la `TemplateMark` /
+  `GroupMark` / `ThemeMark` / `AudienceMark` trong `src/components/icons/marks.tsx` — ve tay theo khung
+  32×32, cung he thong net va khoi nen voi bo icon. Moi may mot kieu he dieu hanh ve emoji khac nhau
+  (co ky tu thi ra o vuong tren Windows) -> khong con tinh trang "le te".
+
+Quy uoc khi su dung (giu dong nhat tren toan trang):
+
+| Nho               | Do day    | Dung o dau                                                        |
+| ----------------- | --------- | ----------------------------------------------------------------- |
+| 14 px             | 1.45      | Icon nho ben canh chu: muc checkbox, mui ten trong chip, nut nho   |
+| 16 px             | 1.45      | Icon trong nut bam, muc danh sach, tien ich trong form             |
+| 18 px             | 1.6       | Nut tron vua (phong to / quay lai)                                |
+| 20 px             | 1.6       | Nut tron lon, noi dung trong hop dieu khien nhac                   |
+| 24 px             | 1.6       | Khoa man hinh mat khau, muc dac biet trong tom tat                  |
+| 28–44 px          | 1.6       | Huy hieu lon: `BrandMark` o header, `TemplateMark` tren the Hero   |
+| Mark 24 / 28 / 32 | 1.7 (32)  | `AudienceMark` 24 · `TemplateMark` 32–44 · nhom `GroupMark` 16      |
+
+Vi du:
+
+```tsx
+import { Sparkles, type IconComponent } from '@/components/icons';
+import { TemplateMark, ThemeMark } from '@/components/icons/marks';
+
+<Sparkles size={16} className="text-love-500" />           // icon net
+<TemplateMark id="disco-ball" size={44} />                  // huy hieu minh hoa
+<ThemeMark id="starry-night" />                             // mac dinh 20px
+```
+
+### Vị trí icon trên trang (đã thay toàn bộ)
+
+| Vị trí                                    | Cũ                            | Mới                                                        |
+| ----------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
+| Header (huy hiệu góc trái)                | `<Gift>` lucide 16            | `BrandMark` 22 trong ô gradient                            |
+| Hero — chip lọc nhóm                      | emoji 🎧 💗 🎮               | `GroupMark` 16 cạnh chữ                                    |
+| Hero — thẻ 9 kiểu trình diễn              | emoji 🌌 🎞️ 🎤 …            | `TemplateMark` 44                                          |
+| Quy trinh 4 bước                          | chữ số trong vòng tròn       | số + `Check` 14 khi bước đã xong                           |
+| Studio — thanh tiến độ 4 bước             | emoji kiểu + trạng thái       | `STUDIO_STEPS` dùng `IconComponent` của bộ mới, `Check` 14 |
+| Studio — nhóm tuy chọn (SettingCard)      | lucide 16 trong ô vuông       | `IconComponent` 16                                         |
+| Studio — thư viện lời chúc theo đối tượng  | emoji 💕 💌 🌷               | `AudienceMark` 24                                          |
+| Studio — 3 chủ đề màu                     | emoji 🌸 🌌 🌇               | `ThemeMark` 20 + swatch 3 chấm màu                         |
+| Studio — tóm tắt món quà (bước 4)         | emoji 28                      | `TemplateMark` 32                                          |
+| Lớp phủ xem thử                            | emoji trong tên kiểu          | chỉ tên kiểu; dải chip đổi kiểu giữ nguyên chữ             |
+| Thanh điều khiển nhạc / xem lại            | lucide 16                     | `Pause` / `Play` / `Volume2` / `VolumeX` / `RotateCcw` 16   |
+| Màn hình mật mã 4 số                       | lucide `Lock` 24 + trái tim 10 | `Lock` 24 + `Heart` 14 trong ô tròn                        |
+| Phong bì / nút mở quà                      | lucide `Gift` 20              | `Gift` 20 + trái tim đỏ 20 làm dấu niêm phong              |
+| Thư typewriter & thẻ cào bí mật            | lucide `Sparkles` / `Scissors`| giữ tương ứng, đổi sang size 16                            |
+| Kho vé đặc quyền                           | lucide `Ticket` / `Wallet`    | `Ticket` / `Wallet` 16 + `Heart` 14 nút "Nhận vé"           |
+| Xem ảnh toàn màn hình (lightbox)          | lucide `X` 16 · `ChevronLeft/Right` 20 | cặp `X` / `ChevronLeft` / `ChevronRight` cùng cỡ    |
+| Modal thanh toán VietQR                    | lucide 16–40                  | `Lock` 16 · `Check` 14 · `Loader2` 20/40 · `Copy` 16        |
+| Thẻ chia sẻ sau khi mở khoá                | lucide 16–36                  | `CheckCircle2` 36 · `Link2` · `QrCode` · `ExternalLink`    |
+| Trang `/g/[slug]` (3 trạng thái)          | lucide 8–32 + emoji 🎁        | `Gift` 32 · `Lock` 28 · `Home` 16 · `Sparkles` 16          |
+| Trang `/demo-templates`                   | emoji 24 trên mỗi thẻ         | `TemplateMark` 28 trên nền tối                             |
+
+Emoji **vẫn được giữ** trong những chỗ thuộc về *nội dung* chứ không phải giao diện: câu lời chúc mẫu,
+tên vé đặc quyền (`1 Chầu Trà Sữa Full Topping 🧋`), `DODGE_LINES` trong mini-game. Đó là văn bản người
+dùng soạn, không phải icon.
+
+Muon them icon moi: them vao `index.tsx`, giu dung khung 24×24 va khoi nen; goi bang `size` chứ khong
+dung `className="h-4 w-4"` (kich thuoc phai nam trong thang tren de nhin dong nhat giua mobile va desktop).
 
 ### Xem thử ngay
 
@@ -266,8 +339,8 @@ Trang chủ không còn là form một trang dài. Nó gồm hai phần chính:
 
 **1. Hero — "Trải nghiệm thử 9 vũ trụ quà tặng"**
 
-Ngay dưới tiêu đề có **dải chip lọc theo nhóm** (`Tất cả 9` · `🎧 Âm nhạc 5` · `💗 Lãng mạn 2` ·
-`🎮 Tương tác 2`) và lưới thẻ của từng kiểu. Mỗi thẻ có emoji, nhãn marketing, tên kiểu, mô tả ngắn và
+Ngay dưới tiêu đề có **dải chip lọc theo nhóm** (`Tất cả 9` · `Âm nhạc 5` · `Lãng mạn 2` · `Tương tác 2`) và
+lưới thẻ của từng kiểu. Mỗi thẻ có **huy hương minh họa vẽ bằng SVG**, nhãn marketing, tên kiểu, mô tả ngắn và
 nút `Xem thử`:
 
 | Thẻ                        | `templateStyle`   | Nhãn        | Nhóm      |

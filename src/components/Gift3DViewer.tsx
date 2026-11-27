@@ -59,7 +59,7 @@ import {
   VolumeX,
   Wallet,
   X
-} from 'lucide-react';
+} from '@/components/icons';
 import {
   DEFAULT_TEMPLATE_STYLE,
   getMusicTrack,
@@ -821,7 +821,7 @@ function ScratchCard({ message, accent }: ScratchCardProps) {
   return (
     <section className="mt-4">
       <div className="mb-2 flex items-center gap-2">
-        <Scissors className="h-3.5 w-3.5" style={{ color: accent }} />
+        <Scissors size={16} style={{ color: accent }} />
         <span className="text-[10px] font-semibold uppercase tracking-[0.24em]" style={{ color: 'var(--lb-text-soft)' }}>
           Thẻ cào bí mật
         </span>
@@ -833,7 +833,7 @@ function ScratchCard({ message, accent }: ScratchCardProps) {
           className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center"
           style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(255,240,248,0.86) 100%)' }}
         >
-          <Sparkles className="mb-1.5 h-4 w-4" style={{ color: accent }} />
+          <Sparkles size={16} className="mb-1.5" style={{ color: accent }} />
           <p className="font-script text-[19px] leading-snug" style={{ color: '#5c1733' }}>
             {message}
           </p>
@@ -903,7 +903,7 @@ function LoveCoupons({ coupons, accent }: LoveCouponsProps) {
     <section className="mt-5">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Ticket className="h-3.5 w-3.5" style={{ color: accent }} />
+          <Ticket size={16} style={{ color: accent }} />
           <span className="text-[10px] font-semibold uppercase tracking-[0.24em]" style={{ color: 'var(--lb-text-soft)' }}>
             Kho vé đặc quyền
           </span>
@@ -932,7 +932,7 @@ function LoveCoupons({ coupons, accent }: LoveCouponsProps) {
                 className="flex w-10 shrink-0 flex-col items-center justify-center rounded-xl"
                 style={{ background: isClaimed ? accent : 'rgba(92,23,51,0.14)' }}
               >
-                <Ticket className="h-3.5 w-3.5 text-white" />
+                <Ticket size={16} className="text-white" />
                 <span className="mt-0.5 text-[9px] font-bold text-white">#{index + 1}</span>
               </div>
 
@@ -955,12 +955,12 @@ function LoveCoupons({ coupons, accent }: LoveCouponsProps) {
                 >
                   {isClaimed ? (
                     <>
-                      <Wallet className="h-3.5 w-3.5" />
+                      <Wallet size={16} />
                       Đã lưu
                     </>
                   ) : (
                     <>
-                      <Heart className="h-3.5 w-3.5" fill="currentColor" />
+                      <Heart size={16} fill="currentColor" />
                       Nhận vé
                     </>
                   )}
@@ -973,7 +973,7 @@ function LoveCoupons({ coupons, accent }: LoveCouponsProps) {
                   {[0, 1, 2, 3, 4, 5].map((heartIndex) => (
                     <Heart
                       key={heartIndex}
-                      className="lb-heart-fly absolute h-4 w-4"
+                      size={16} className="lb-heart-fly absolute"
                       fill="currentColor"
                       style={{
                         color: accent,
@@ -1036,7 +1036,7 @@ function TypewriterLetter({ message, senderName, accent, active, replayKey }: Ty
       }}
     >
       <div className="mb-2 flex items-center gap-2">
-        <Heart className="h-3.5 w-3.5" style={{ color: accent }} fill="currentColor" />
+        <Heart size={16} style={{ color: accent }} fill="currentColor" />
         <span className="text-[10px] font-semibold uppercase tracking-[0.24em]" style={{ color: 'var(--lb-text-soft)' }}>
           Lời nhắn gửi em
         </span>
@@ -1100,7 +1100,7 @@ function PhotoLightbox({ photos, captions, index, accent, onClose, onChange }: P
           aria-label="Đóng ảnh"
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white/12 text-white transition active:scale-90"
         >
-          <X className="h-4 w-4" />
+          <X size={16} />
         </button>
       </div>
 
@@ -1133,7 +1133,7 @@ function PhotoLightbox({ photos, captions, index, accent, onClose, onChange }: P
             aria-label="Ảnh trước"
             className="flex h-11 w-11 items-center justify-center rounded-full bg-white/12 text-white transition active:scale-90"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft size={20} />
           </button>
           <div className="flex items-center gap-1.5">
             {photos.map((_, dotIndex) => (
@@ -1154,7 +1154,7 @@ function PhotoLightbox({ photos, captions, index, accent, onClose, onChange }: P
             aria-label="Ảnh sau"
             className="flex h-11 w-11 items-center justify-center rounded-full bg-white/12 text-white transition active:scale-90"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight size={20} />
           </button>
         </div>
       )}
@@ -1250,7 +1250,7 @@ function PasscodeLock({ passcode, hint, receiverName, accent, onUnlock }: Passco
         className="flex h-14 w-14 items-center justify-center rounded-full"
         style={{ background: 'var(--lb-card)', border: '1px solid var(--lb-card-border)' }}
       >
-        <Lock className="h-6 w-6" style={{ color: accent }} />
+        <Lock size={24} style={{ color: accent }} />
       </div>
 
       <h3 className="mt-4 text-center text-[17px] font-bold" style={{ color: 'var(--lb-text)' }}>
@@ -1275,7 +1275,7 @@ function PasscodeLock({ passcode, hint, receiverName, accent, onUnlock }: Passco
                 transform: success ? 'scale(1.22)' : 'scale(1)'
               }}
             >
-              {filled && <Heart className="h-2.5 w-2.5 text-white" fill="currentColor" />}
+              {filled && <Heart size={14} className="text-white" fill="currentColor" />}
             </span>
           );
         })}
@@ -1300,7 +1300,7 @@ function PasscodeLock({ passcode, hint, receiverName, accent, onUnlock }: Passco
                 className="flex h-16 items-center justify-center rounded-2xl transition active:scale-95"
                 style={{ color: 'var(--lb-text)' }}
               >
-                <Delete className="h-6 w-6" />
+                <Delete size={24} />
               </button>
             );
           }
@@ -1320,7 +1320,7 @@ function PasscodeLock({ passcode, hint, receiverName, accent, onUnlock }: Passco
       </div>
 
       <div className="mt-5 flex items-center gap-1.5" style={{ color: 'var(--lb-text-soft)' }}>
-        <Sparkles className="h-3.5 w-3.5" />
+        <Sparkles size={16} />
         <span className="text-[11.5px]">{hint && hint.trim().length > 0 ? hint : 'Gợi ý: một ngày thật đặc biệt'}</span>
       </div>
     </div>
@@ -1352,9 +1352,9 @@ function EnvelopeGate({ stage, receiverName, trackName, photos, accent, onOpen }
             style={{ left: '9%', width: '82%', height: 148, background: '#fffdfa' }}
           >
             <div className="flex items-center justify-center gap-1.5">
-              <Heart className="h-3 w-3 text-rose-500" fill="currentColor" />
+              <Heart size={14} className="text-rose-500" fill="currentColor" />
               <span className="font-script text-lg text-rose-500">Gửi {receiverName || 'em'}</span>
-              <Heart className="h-3 w-3 text-rose-500" fill="currentColor" />
+              <Heart size={14} className="text-rose-500" fill="currentColor" />
             </div>
             <div className="mt-2 space-y-1.5">
               <div className="h-1.5 w-full rounded-full bg-rose-100" />
@@ -1401,7 +1401,7 @@ function EnvelopeGate({ stage, receiverName, trackName, photos, accent, onOpen }
               boxShadow: '0 8px 18px -6px rgba(0,0,0,.45)'
             }}
           >
-            <Heart className="h-5 w-5 text-white" fill="currentColor" />
+            <Heart size={20} className="text-white" fill="currentColor" />
           </div>
         </div>
       </div>
@@ -1415,12 +1415,12 @@ function EnvelopeGate({ stage, receiverName, trackName, photos, accent, onOpen }
       >
         {stage === 'opening' ? (
           <>
-            <Sparkles className="animate-spin" style={{ width: 18, height: 18 }} />
+            <Sparkles className="animate-spin" size={18} />
             Đang mở món quà...
           </>
         ) : (
           <>
-            <Gift className="h-5 w-5 transition group-hover:-rotate-6" />
+            <Gift size={20} className="transition group-hover:-rotate-6" />
             Chạm để mở món quà
           </>
         )}
@@ -1431,7 +1431,7 @@ function EnvelopeGate({ stage, receiverName, trackName, photos, accent, onOpen }
       </p>
 
       <div className="flex items-center gap-1.5" style={{ color: 'var(--lb-text-soft)' }}>
-        <Music2 className="h-3.5 w-3.5" />
+        <Music2 size={16} />
         <span className="text-[11px]">{trackName}</span>
       </div>
     </div>
@@ -1501,7 +1501,7 @@ function SweetTrapGame({ receiverName, senderName, accent, onAgree }: SweetTrapG
         }}
       >
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full" style={{ background: accent }}>
-          <Heart className="h-6 w-6 text-white" fill="currentColor" />
+          <Heart size={24} className="text-white" fill="currentColor" />
         </div>
 
         <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.28em]" style={{ color: 'var(--lb-text-soft)' }}>
@@ -1532,12 +1532,12 @@ function SweetTrapGame({ receiverName, senderName, accent, onAgree }: SweetTrapG
           >
             {accepted ? (
               <>
-                <PartyPopper className="h-5 w-5" />
+                <PartyPopper size={20} />
                 Yêu cậu!
               </>
             ) : (
               <>
-                <Heart className="h-5 w-5" fill="currentColor" />
+                <Heart size={20} fill="currentColor" />
                 Đồng ý luôn
               </>
             )}
@@ -1664,14 +1664,14 @@ function BlindBoxGate({ photos, captions, receiverName, accent, onAllOpened }: B
                       className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full"
                       style={{ background: accent }}
                     >
-                      <Check className="h-3 w-3 text-white" />
+                      <Check size={14} className="text-white" />
                     </span>
                   </>
                 ) : (
                   <>
                     <span className="lb-bag-shine pointer-events-none absolute inset-0" />
                     <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white/28 backdrop-blur-sm">
-                      <Package className="h-5 w-5 text-white" />
+                      <Package size={20} className="text-white" />
                     </span>
                     <span className="relative mt-2 text-[26px] font-black leading-none text-white drop-shadow">?</span>
                     <span className="relative mt-1.5 text-[10.5px] font-bold tracking-wide text-white/92">
@@ -1692,7 +1692,7 @@ function BlindBoxGate({ photos, captions, receiverName, accent, onAllOpened }: B
             className="lb-btn-glow mb-2 flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[14.5px] font-bold text-white transition active:scale-95"
             style={{ background: accent }}
           >
-            <PackageOpen className="h-5 w-5" />
+            <PackageOpen size={20} />
             Mở bức thư tâm tình 💌
           </button>
         )}
@@ -1730,7 +1730,7 @@ function BlindBoxGate({ photos, captions, receiverName, accent, onAllOpened }: B
               onClick={closeReveal}
               className="mt-5 flex items-center gap-2 rounded-full bg-white/16 px-6 py-3 text-[13.5px] font-semibold text-white transition active:scale-95"
             >
-              <Sparkles className="h-4 w-4" />
+              <Sparkles size={16} />
               Tuyệt vời, tiếp tục!
             </button>
           </div>
@@ -2030,7 +2030,7 @@ function GalaxyRing({ photos, captions, accent, onOpen }: GalaxyRingProps) {
         className="mx-auto mt-1 flex items-center gap-1.5 rounded-full px-4 py-2 text-[11.5px] font-semibold transition active:scale-95"
         style={{ background: 'var(--lb-card)', border: '1px solid var(--lb-card-border)', color: accent }}
       >
-        <Star className="h-3.5 w-3.5" />
+        <Star size={16} />
         Xem ảnh lớn + lời chú thích
       </button>
     </div>
@@ -2228,7 +2228,7 @@ function PolaroidAlbum({ photos, captions, accent, onOpen }: PolaroidAlbumProps)
           className="flex h-10 w-10 items-center justify-center rounded-full transition active:scale-90"
           style={{ background: 'var(--lb-card)', border: '1px solid var(--lb-card-border)', color: accent }}
         >
-          <ChevronLeft className="h-4.5 w-4.5" style={{ width: 18, height: 18 }} />
+          <ChevronLeft size={18} />
         </button>
         <div className="flex items-center gap-1.5">
           {photos.map((_, dotIndex) => (
@@ -2250,7 +2250,7 @@ function PolaroidAlbum({ photos, captions, accent, onOpen }: PolaroidAlbumProps)
           className="flex h-10 w-10 items-center justify-center rounded-full transition active:scale-90"
           style={{ background: 'var(--lb-card)', border: '1px solid var(--lb-card-border)', color: accent }}
         >
-          <ChevronRight className="h-4.5 w-4.5" style={{ width: 18, height: 18 }} />
+          <ChevronRight size={18} />
         </button>
       </div>
     </div>
@@ -2273,7 +2273,7 @@ function PhotoGridAlbum({ photos, captions, accent, onOpen, note }: PhotoGridAlb
   return (
     <div className="shrink-0">
       <div className="mb-2 flex items-center gap-2">
-        <Disc3 className="h-3.5 w-3.5" style={{ color: accent }} />
+        <Disc3 size={16} style={{ color: accent }} />
         <span className="text-[10px] font-semibold uppercase tracking-[0.24em]" style={{ color: 'var(--lb-text-soft)' }}>
           {note}
         </span>
@@ -2630,7 +2630,7 @@ function MusicBoxCarousel({ photos, captions, accent, playing, onOpen }: Templat
             boxShadow: '0 12px 24px -14px rgba(23,58,94,.55)'
           }}
         >
-          <Music2 className="lb-beat-var h-6 w-6" style={{ color: accent }} />
+          <Music2 size={24} className="lb-beat-var" style={{ color: accent }} />
         </div>
       </div>
 
@@ -2647,7 +2647,7 @@ function MusicBoxCarousel({ photos, captions, accent, playing, onOpen }: Templat
           className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.16em]"
           style={{ color: 'rgba(23,58,94,.55)' }}
         >
-          <Music2 className="h-3 w-3" />
+          <Music2 size={14} />
           Music box
         </span>
         <span
@@ -3147,8 +3147,10 @@ export default function Gift3DViewer({
             <h2 className="font-script mt-1 text-4xl leading-tight" style={{ color: accent }}>
               {receiverName || 'Người thương'}
             </h2>
-            <p className="mt-1 text-[11px]" style={{ color: 'var(--lb-text-soft)' }}>
-              {TEMPLATE_META[style].emoji} {TEMPLATE_META[style].name}
+            {/* Khong dat bieu tuong minh hoa o day: the 100% rong tren dien thoai,
+                mark 32x32 o kich thuoc 14px se ra khoi mo mo. Chi con ten kieu. */}
+            <p className="mt-1 text-center text-[11px]" style={{ color: 'var(--lb-text-soft)' }}>
+              {TEMPLATE_META[style].name}
             </p>
           </header>
 
@@ -3198,7 +3200,7 @@ export default function Gift3DViewer({
           className="flex h-9 w-9 items-center justify-center rounded-full transition active:scale-90"
           style={{ background: 'var(--lb-card)', border: '1px solid var(--lb-card-border)', color: accent }}
         >
-          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          {playing ? <Pause size={16} /> : <Play size={16} />}
         </button>
         <button
           type="button"
@@ -3207,7 +3209,7 @@ export default function Gift3DViewer({
           className="flex h-9 w-9 items-center justify-center rounded-full transition active:scale-90"
           style={{ background: 'var(--lb-card)', border: '1px solid var(--lb-card-border)', color: accent }}
         >
-          {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
         </button>
         <button
           type="button"
@@ -3216,7 +3218,7 @@ export default function Gift3DViewer({
           className="flex h-9 w-9 items-center justify-center rounded-full transition active:scale-90"
           style={{ background: 'var(--lb-card)', border: '1px solid var(--lb-card-border)', color: accent }}
         >
-          <RotateCcw className="h-4 w-4" />
+          <RotateCcw size={16} />
         </button>
       </div>
 
